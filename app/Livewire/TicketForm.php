@@ -62,6 +62,7 @@ class TicketForm extends Component
             'description' => ['string', 'nullable'],
             'priority' => ['required', Rule::enum(Priority::class)],
             'tags' => ['nullable', 'array'],
+            'tags.*' => ['nullable', 'string'],
             'due_date' => ['nullable', 'date'],
         ];
     }
@@ -134,16 +135,6 @@ class TicketForm extends Component
         $this->getReleases($this->project_id);
     }
 
-    public function updatedTags(): void
-    {
-        $this->tags = collect($this->tags)
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
-    }
-
     #[On('load-ticket')]
     public function loadTicket(int $ticket_id): void
     {
@@ -168,14 +159,6 @@ class TicketForm extends Component
         $this->ticket->trackRecentView();
 
         $this->show_ticket_form = true;
-    }
-
-    public function removeTag(string $tag): void
-    {
-        $this->tags = collect($this->tags)
-            ->reject(fn (string $value): bool => $value === $tag)
-            ->values()
-            ->all();
     }
 
     public function resetForm(): void
@@ -251,7 +234,11 @@ class TicketForm extends Component
         $project = Project::query()->findOrFail($this->project_id);
         $this->authorize($this->ticket ? 'update' : 'create', $this->ticket ?? [Ticket::class, $project]);
 
-        $tags = $validated['tags'] ?? [];
+        $tags = collect($validated['tags'] ?? [])
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
 
         unset($validated['tags']);
 
@@ -281,7 +268,7 @@ class TicketForm extends Component
         $tag_ids = Project::query()
             ->find($this->project_id)
             ?->tags()
-            ->whereIn('name', array_filter($tags))
+            ->whereIn('name', $tags)
             ->pluck('id')
             ->all() ?? [];
 

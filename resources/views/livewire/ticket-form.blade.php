@@ -88,7 +88,7 @@
                     />
                 </div>
 
-                <x-tags :$project_tags :$tags :$project_id />
+                <x-tags :$project_tags :$project_id />
 
                 <flux:field>
                     <flux:label>Due Date</flux:label>

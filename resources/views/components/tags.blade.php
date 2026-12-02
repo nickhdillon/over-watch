@@ -1,27 +1,51 @@
-@props(['project_tags', 'tags', 'project_id'])
+@props(['project_tags', 'project_id', 'model' => 'tags'])
 
-@php
-    $tag_colors = collect($project_tags)->pluck('color', 'name');
-@endphp
+<flux:field
+    wire:key="ticket-tags-{{ $project_id ?? 'none' }}"
+    x-data="{
+        selected: $wire.entangle(@js($model)),
 
-<flux:field>
+        init() {
+            this.selected = this.normalize(this.selected);
+
+            this.$watch('selected', (value) => {
+                const normalized = this.normalize(value);
+
+                if (JSON.stringify(normalized) !== JSON.stringify(value)) {
+                    this.selected = normalized;
+                }
+            });
+        },
+
+        normalize(value) {
+            return [...new Set((Array.isArray(value) ? value : []).filter(Boolean))].sort();
+        },
+
+        has(tag) {
+            return this.selected.includes(tag);
+        },
+
+        remove(tag) {
+            this.selected = this.selected.filter((value) => value !== tag);
+        },
+    }"
+>
     <flux:label>
         Tags
     </flux:label>
 
     <flux:select
-        wire:key="ticket-tags-select-{{ $project_id }}"
         variant="listbox"
         searchable
         multiple
         placeholder="Select tags"
         clearable
-        wire:model.live="tags"
+        x-model="selected"
     >
         <x-slot name="search">
             <flux:select.search form class="px-4" placeholder="Search tags..." />
         </x-slot>
-        
+
         @foreach ($project_tags as $tag)
             <flux:select.option value="{{ $tag['name'] }}">
                 {{ $tag['name'] }}
@@ -29,21 +53,19 @@
         @endforeach
     </flux:select>
 
-    <flux:error name="tags" />
+    <flux:error :name="$model" />
 
-    @if (filled(array_filter($tags)))
-        <div class="flex flex-wrap gap-1.5">
-            @foreach (array_filter($tags) as $tag)
-                <flux:badge
-                    size="sm"
-                    :color="$tag_colors[$tag] ?? 'emerald'"
-                    wire:key="selected-tag-{{ $tag }}"
-                >
-                    {{ $tag }}
+    <div x-cloak x-show="selected.length" class="flex flex-wrap gap-1.5">
+        @foreach ($project_tags as $tag)
+            <flux:badge
+                size="sm"
+                :color="$tag['color'] ?? 'emerald'"
+                x-show="has({{ Js::from($tag['name']) }})"
+            >
+                {{ $tag['name'] }}
 
-                    <flux:badge.close wire:click="removeTag(@js($tag))" />
-                </flux:badge>
-            @endforeach
-        </div>
-    @endif
+                <flux:badge.close x-on:click="remove({{ Js::from($tag['name']) }})" />
+            </flux:badge>
+        @endforeach
+    </div>
 </flux:field>

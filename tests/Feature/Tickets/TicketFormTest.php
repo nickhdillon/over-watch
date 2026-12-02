@@ -67,7 +67,7 @@ it('can update a ticket', function () {
     livewire(TicketForm::class, ['project' => $project])
         ->call('loadTicket', Ticket::first()->id)
         ->set('name', 'Test ticket updated')
-        ->set('tags', [Tag::first()->id])
+        ->set('tags', [Tag::first()->name])
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect("/projects/{$project->slug}/tickets?view=list");
@@ -81,23 +81,69 @@ it('can update a ticket attached to a release', function () {
     livewire(TicketForm::class, ['project' => $project, 'release' => $release])
         ->call('loadTicket', Ticket::first()->id)
         ->set('name', 'Test ticket updated')
-        ->set('tags', [Tag::first()->id])
+        ->set('tags', [Tag::first()->name])
         ->call('save')
         ->assertHasNoErrors()
         ->assertRedirect("/projects/{$project->slug}/releases/{$release->slug}?view=list");
 });
 
-it('can remove a tag', function () {
+it('syncs selected tags to the ticket on save', function () {
     $project = Project::first();
-
-    $tag = Tag::first();
+    $ticket = Ticket::first();
+    $tags = Tag::factory(2)
+        ->for($project)
+        ->sequence(
+            ['name' => 'Feature'],
+            ['name' => 'Improvement'],
+        )
+        ->create();
 
     livewire(TicketForm::class, ['project' => $project])
-        ->call('loadTicket', Ticket::first()->id)
-        ->set('name', 'Test ticket updated')
-        ->set('tags', [$tag->id])
-        ->call('removeTag', $tag->name)
+        ->call('loadTicket', $ticket->id)
+        ->set('tags', [$tags[1]->name, $tags[0]->name, $tags[0]->name, ''])
+        ->call('save')
         ->assertHasNoErrors();
+
+    expect($ticket->fresh()->tags->pluck('id')->sort()->values()->all())
+        ->toBe($tags->pluck('id')->sort()->values()->all());
+});
+
+it('removes deselected tags from the ticket on save', function () {
+    $project = Project::first();
+    $ticket = Ticket::first();
+    $tag = Tag::first();
+
+    $ticket->tags()->attach($tag);
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->call('loadTicket', $ticket->id)
+        ->assertSet('tags', [$tag->name])
+        ->set('tags', [])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($ticket->fresh()->tags)->toBeEmpty();
+});
+
+it('ignores tags that do not belong to the project', function () {
+    $project = Project::first();
+    $ticket = Ticket::first();
+    $other_project = Project::factory()->create([
+        'name' => 'Alpha Project',
+        'key' => 'ALPHA',
+    ]);
+
+    $other_tag = Tag::factory()
+        ->for($other_project)
+        ->create(['name' => 'Design']);
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->call('loadTicket', $ticket->id)
+        ->set('tags', [$other_tag->name])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($ticket->fresh()->tags)->toBeEmpty();
 });
 
 it('can reset the form', function () {
