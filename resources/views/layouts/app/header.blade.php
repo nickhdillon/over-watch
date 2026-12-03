@@ -53,12 +53,6 @@
 
                             <span class="-ml-3">© {{ now()->year }}</span>
                         </div>
-
-                        <span>·</span>
-
-                        <span class="font-serif text-base italic">
-                            Built to ship.
-                        </span>
                     </div>
 
                     <div class="flex items-center gap-6">

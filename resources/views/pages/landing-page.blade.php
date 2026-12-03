@@ -3,24 +3,24 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Overwatch is lightweight project management for teams that want to ship faster.">
+    <meta name="description" content="Overwatch tracks projects, tickets, and releases for developers and small teams. Tickets move through four statuses on a list or a drag-and-drop board.">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="Overwatch — Plan less. Ship faster.">
-    <meta property="og:description" content="Lightweight project management for teams that want to ship faster.">
+    <meta property="og:title" content="Overwatch — Project tracking for developers and small teams">
+    <meta property="og:description" content="Track projects, tickets, and releases. Tickets move from Open to In progress to In review to Done.">
     <meta property="og:image" content="{{ asset('images/overwatch-og.png') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Overwatch project board with the message: Plan less. Ship faster.">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Overwatch — Plan less. Ship faster.">
-    <meta name="twitter:description" content="Lightweight project management for teams that want to ship faster.">
+    <meta name="twitter:title" content="Overwatch — Project tracking for developers and small teams">
+    <meta name="twitter:description" content="Track projects, tickets, and releases. Tickets move from Open to In progress to In review to Done.">
     <meta name="twitter:image" content="{{ asset('images/overwatch-twitter.png') }}">
     <meta name="twitter:image:alt" content="Overwatch ticket board showing search, sorting, filters, and drag-and-drop workflows.">
 
-    <title>Overwatch — Plan less. Ship faster.</title>
+    <title>Overwatch — Project tracking for developers and small teams</title>
 
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -55,7 +55,7 @@
                 </a>
 
                 <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800">
-                    Start free
+                    Sign up
 
                     <svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path d="M4 10h12M11 5l5 5-5 5"/>
@@ -68,34 +68,25 @@
     <main>
         <section class="mx-auto max-w-7xl px-5 pb-16 pt-20 sm:px-8 sm:pb-24">
             <div class="mx-auto max-w-4xl text-center">
-                <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-violet-700 shadow-xs backdrop-blur motion-safe:animate-fade-in-up motion-safe:animate-duration-700">
-                    <span class="relative flex size-1.75">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full size-1.75 bg-violet-500"></span>
-                    </span>
+                <h1 class="text-balance text-5xl font-semibold tracking-[-0.055em] text-neutral-950 motion-safe:animate-fade-in-up motion-safe:animate-delay-100 motion-safe:animate-duration-700 sm:text-6xl lg:text-7xl">
+                    Project tracking for
 
-                    For developers and small teams
-                </div>
-
-                <h1 class="text-balance text-5xl font-semibold tracking-[-0.055em] text-neutral-950 motion-safe:animate-fade-in-up motion-safe:animate-delay-100 motion-safe:animate-duration-700 sm:text-6xl lg:text-8xl">
-                    Plan less.
-
-                    <span class="block text-violet-600">Ship faster.</span>
+                    <span class="text-violet-600">developers and small teams</span>
                 </h1>
 
                 <p class="mx-auto mt-7 max-w-2xl text-pretty text-lg leading-8 text-neutral-600 motion-safe:animate-fade-in-up motion-safe:animate-delay-200 motion-safe:animate-duration-700 sm:text-xl">
-                    Overwatch keeps projects, tickets, and releases moving without burying your team in process. Everything you need to stay aligned, nothing you need to fight.
+                    Create a project, add tickets with a priority, tags, a due date, and an assignee, then group them into releases. Each ticket moves from Open to In progress to In review to Done.
                 </p>
 
                 <div class="mt-9 flex flex-col items-center justify-center gap-3 motion-safe:animate-fade-in-up motion-safe:animate-delay-300 motion-safe:animate-duration-700 sm:flex-row">
                     <a href="{{ route('register') }}" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-violet transition hover:bg-violet-500 sm:w-auto">
-                        Start shipping for free
+                        Create a free account
                         <svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M4 10h12M11 5l5 5-5 5"/>
                         </svg>
                     </a>
                     <a href="#product" class="inline-flex w-full items-center justify-center rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm font-semibold text-neutral-800 shadow-xs transition hover:border-neutral-300 hover:bg-neutral-50 sm:w-auto">
-                        See how it works
+                        See the ticket board
                     </a>
                 </div>
 
@@ -148,8 +139,8 @@
                         </span>
 
                         <div>
-                            <p class="text-sm font-semibold">Work stays visible</p>
-                            <p class="mt-0.5 text-xs text-neutral-500">From open to shipped.</p>
+                            <p class="text-sm font-semibold">Four ticket statuses</p>
+                            <p class="mt-0.5 text-xs text-neutral-500">Open, In progress, In review, Done</p>
                         </div>
                     </div>
                 </div>
@@ -159,16 +150,16 @@
         <section class="border-y border-neutral-200/80 bg-white/70">
             <div class="mx-auto grid max-w-7xl divide-y divide-neutral-200/80 px-5 sm:px-8 md:grid-cols-3 md:divide-x md:divide-y-0">
                 <div class="py-8 md:pr-10">
-                    <p class="text-sm font-semibold text-neutral-950">Fast by default</p>
-                    <p class="mt-2 text-sm leading-6 text-neutral-600">A focused interface that keeps common actions close and unnecessary settings out of the way.</p>
+                    <p class="text-sm font-semibold text-neutral-950">Short setup</p>
+                    <p class="mt-2 text-sm leading-6 text-neutral-600">A new project needs a name, a short key like WEB, and a priority. Color and links to your product and repository are optional.</p>
                 </div>
                 <div class="py-8 md:px-10">
-                    <p class="text-sm font-semibold text-neutral-950">Built around shipping</p>
-                    <p class="mt-2 text-sm leading-6 text-neutral-600">Group tickets into releases, track their status, and see the work behind the next milestone.</p>
+                    <p class="text-sm font-semibold text-neutral-950">Releases with start and due dates</p>
+                    <p class="mt-2 text-sm leading-6 text-neutral-600">Add tickets to a release and check which ones are still open before the due date.</p>
                 </div>
                 <div class="py-8 md:pl-10">
-                    <p class="text-sm font-semibold text-neutral-950">Easy to understand</p>
-                    <p class="mt-2 text-sm leading-6 text-neutral-600">Your team can open Overwatch and start working without learning a complicated system.</p>
+                    <p class="text-sm font-semibold text-neutral-950">Open source</p>
+                    <p class="mt-2 text-sm leading-6 text-neutral-600">The Laravel code is public on GitHub, so you can read it, run it locally, or open an issue.</p>
                 </div>
             </div>
         </section>
@@ -176,12 +167,11 @@
         <section id="workflow" class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
             <div class="grid items-start gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
                 <div class="motion-safe:animate-fade-in-left motion-safe:timeline-view motion-safe:animate-range-[entry_5%_cover_30%] lg:sticky lg:top-28">
-                    <p class="text-sm font-semibold text-violet-600">One continuous workflow</p>
-                    <h2 class="mt-4 text-4xl font-semibold tracking-[-0.04em] text-neutral-950 sm:text-5xl">
-                        Built to stay out of your way.
+                    <h2 class="text-4xl font-semibold tracking-[-0.04em] text-neutral-950 sm:text-5xl">
+                        How a ticket moves through Overwatch
                     </h2>
                     <p class="mt-6 max-w-xl text-lg leading-8 text-neutral-600">
-                        Overwatch gives every project a clear place to live, every ticket a next step, and every release a finish line.
+                        Each project keeps its own tickets, tags, and releases. You create the ticket, put it in a release, and move it across the board until it is done.
                     </p>
                 </div>
 
@@ -194,8 +184,8 @@
                                 </svg>
                             </span>
                             <div>
-                                <h3 class="text-xl font-semibold tracking-tight">Capture the work</h3>
-                                <p class="mt-2 leading-7 text-neutral-600">Create focused tickets with priorities, tags, due dates, assignees, and the context your team needs.</p>
+                                <h3 class="text-xl font-semibold tracking-tight">Create the ticket</h3>
+                                <p class="mt-2 leading-7 text-neutral-600">Give it a title, a description, a priority of high, medium, or low, tags, a due date, and an assignee.</p>
                             </div>
                         </div>
                     </article>
@@ -208,8 +198,8 @@
                                 </svg>
                             </span>
                             <div>
-                                <h3 class="text-xl font-semibold tracking-tight">Organize the release</h3>
-                                <p class="mt-2 leading-7 text-neutral-600">Group related work into releases so scope, progress, and timing remain obvious from start to finish.</p>
+                                <h3 class="text-xl font-semibold tracking-tight">Add it to a release</h3>
+                                <p class="mt-2 leading-7 text-neutral-600">A release has a start date and a due date. Its page lists every ticket in it and the status of each one.</p>
                             </div>
                         </div>
                     </article>
@@ -222,8 +212,8 @@
                                 </svg>
                             </span>
                             <div>
-                                <h3 class="text-xl font-semibold tracking-tight">Move it forward</h3>
-                                <p class="mt-2 leading-7 text-neutral-600">Use list or board views to see what is open, in progress, under review, and ready to ship.</p>
+                                <h3 class="text-xl font-semibold tracking-tight">Drag it across the board</h3>
+                                <p class="mt-2 leading-7 text-neutral-600">Drag the ticket between Open, In progress, In review, and Done, or change its status from the list view.</p>
                             </div>
                         </div>
                     </article>
@@ -235,50 +225,43 @@
             <div class="absolute -right-40 top-12 -z-10 size-120 rounded-full bg-violet-600/15 blur-3xl"></div>
             <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
                 <div class="max-w-2xl motion-safe:animate-fade-in-up motion-safe:timeline-view motion-safe:animate-range-[entry_5%_cover_30%]">
-                    <p class="text-sm font-semibold text-violet-400">The essentials, done well</p>
-                    <h2 class="mt-4 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-                        Everything your team needs to keep moving.
+                    <h2 class="text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
+                        What Overwatch does today
                     </h2>
                     <p class="mt-6 text-lg leading-8 text-neutral-400">
-                        Overwatch focuses on the parts of project management that make work clearer, not heavier.
+                        Projects, tickets, releases, and tags. Inviting teammates to a project is the next thing being built.
                     </p>
                 </div>
 
                 <div class="mt-14 grid gap-px overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-800 motion-safe:animate-zoom-in motion-safe:timeline-view motion-safe:animate-range-[entry_5%_cover_30%] md:grid-cols-2 lg:grid-cols-3">
                     <div class="bg-neutral-950 p-7">
-                        <span class="grid size-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300">01</span>
-                        <h3 class="mt-8 text-lg font-semibold">Projects</h3>
-                        <p class="mt-2 text-sm leading-6 text-neutral-400">Keep every project, member, ticket, tag, and release in a dedicated workspace.</p>
+                        <h3 class="text-lg font-semibold">Projects</h3>
+                        <p class="mt-2 text-sm leading-6 text-neutral-400">Each project has its own tickets, tags, and releases, plus a short key that prefixes its ticket numbers.</p>
                     </div>
                     <div class="bg-neutral-950 p-7">
-                        <span class="grid size-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300">02</span>
-                        <h3 class="mt-8 text-lg font-semibold">List and board views</h3>
-                        <p class="mt-2 text-sm leading-6 text-neutral-400">Switch between a focused ticket list and a drag-and-drop status board.</p>
+                        <h3 class="text-lg font-semibold">List and board views</h3>
+                        <p class="mt-2 text-sm leading-6 text-neutral-400">Sort and filter tickets in a list, or drag them between status columns on a board.</p>
                     </div>
                     <div class="bg-neutral-950 p-7">
-                        <span class="grid size-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300">03</span>
-                        <h3 class="mt-8 text-lg font-semibold">Releases</h3>
-                        <p class="mt-2 text-sm leading-6 text-neutral-400">Define the next milestone and see exactly how close the team is to shipping it.</p>
+                        <h3 class="text-lg font-semibold">Releases</h3>
+                        <p class="mt-2 text-sm leading-6 text-neutral-400">Set a start and due date for a milestone and see which of its tickets are still open.</p>
                     </div>
                     <div class="bg-neutral-950 p-7">
-                        <span class="grid size-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300">04</span>
-                        <h3 class="mt-8 text-lg font-semibold">Ticket details</h3>
-                        <p class="mt-2 text-sm leading-6 text-neutral-400">Add ownership, priority, tags, due dates, descriptions, and a clear four-stage status.</p>
+                        <h3 class="text-lg font-semibold">Ticket details</h3>
+                        <p class="mt-2 text-sm leading-6 text-neutral-400">Each ticket has an assignee, a priority, tags, a due date, a description, and one of four statuses.</p>
                     </div>
                     <div class="bg-neutral-950 p-7">
-                        <span class="grid size-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300">05</span>
-                        <div class="mt-8 flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5">
                             <h3 class="text-lg font-semibold">Team collaboration</h3>
                             <span class="rounded-full border border-violet-400/25 bg-violet-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
                                 Coming soon
                             </span>
                         </div>
-                        <p class="mt-2 text-sm leading-6 text-neutral-400">Soon you’ll be able to invite collaborators, assign ownership, and keep everyone looking at the same plan.</p>
+                        <p class="mt-2 text-sm leading-6 text-neutral-400">Invite people to a project as an admin or member and assign tickets to them.</p>
                     </div>
                     <div class="bg-neutral-950 p-7">
-                        <span class="grid size-10 place-items-center rounded-xl bg-violet-500/15 text-violet-300">06</span>
-                        <h3 class="mt-8 text-lg font-semibold">Recent work and links</h3>
-                        <p class="mt-2 text-sm leading-6 text-neutral-400">Jump back into recent projects, releases, and tickets, with product and repository links close by.</p>
+                        <h3 class="text-lg font-semibold">Recent work and links</h3>
+                        <p class="mt-2 text-sm leading-6 text-neutral-400">Projects, releases, and tickets you opened recently are listed for quick access. Each project can link to its live product and its repository.</p>
                     </div>
                 </div>
             </div>
@@ -287,16 +270,15 @@
         <section id="pricing" class="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
             <div class="landing-noise relative overflow-hidden rounded-3xl border border-violet-300/60 bg-violet-600 px-6 py-14 text-center text-white shadow-violet motion-safe:animate-slide-up-fade motion-safe:timeline-view motion-safe:animate-range-[entry_5%_cover_35%] sm:px-12 sm:py-20">
                 <div class="landing-grid absolute inset-0 -z-10 opacity-70"></div>
-                <p class="text-sm font-semibold text-violet-200">Simple from the start</p>
-                <h2 class="mx-auto mt-4 max-w-3xl text-4xl font-semibold tracking-[-0.04em] sm:text-6xl">
-                    Your next release deserves a clearer plan.
+                <h2 class="mx-auto max-w-3xl text-4xl font-semibold tracking-[-0.04em] sm:text-6xl">
+                    Overwatch is free to use
                 </h2>
                 <p class="mx-auto mt-6 max-w-xl text-lg leading-8 text-violet-100">
-                    Create a project, capture the tickets, and shape the next release. Overwatch is free to use.
+                    Sign up with an email address, create a project, and add your first tickets. No credit card required.
                 </p>
                 <div class="mt-9">
                     <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-700 shadow-xs transition hover:bg-violet-50">
-                        Get started free
+                        Create a free account
 
                         <svg viewBox="0 0 20 20" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M4 10h12M11 5l5 5-5 5"/>
@@ -319,7 +301,10 @@
                 </div>
             </div>
 
-            <p class="text-xs text-neutral-500">© 2026 Overwatch. Plan less. Ship faster.</p>
+            <div class="flex items-center gap-6 text-xs text-neutral-500">
+                <a href="https://github.com/nickhdillon/over-watch" target="_blank" rel="noreferrer" class="transition hover:text-neutral-950">GitHub</a>
+                <p>© {{ now()->year }} Overwatch</p>
+            </div>
         </div>
     </footer>
 </body>
