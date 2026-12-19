@@ -37,7 +37,7 @@
                         autocomplete="off"
                         spellcheck="false"
                         aria-label="Search or type a command"
-                        :placeholder="page ? page.label : 'Search or type a command…'"
+                        :placeholder="page ? 'Filter…' : 'Search or type a command…'"
                         class="h-full min-w-0 flex-1 border-0 bg-transparent text-[15px] text-zinc-900 placeholder:text-zinc-400 focus:ring-0 focus:outline-none dark:text-zinc-100"
                     />
 
