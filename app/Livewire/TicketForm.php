@@ -10,11 +10,13 @@ use App\Models\Project;
 use App\Models\Release;
 use App\Models\Tag;
 use App\Models\Ticket;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -58,13 +60,37 @@ class TicketForm extends Component
         return [
             'project_id' => ['required', 'int'],
             'release_id' => ['nullable', 'int', Rule::exists('releases', 'id')->where('project_id', $this->project_id)],
-            'name' => ['string', 'required'],
+            'name' => ['string', 'required', $this->uniqueSlugRule()],
             'description' => ['string', 'nullable'],
             'priority' => ['required', Rule::enum(Priority::class)],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['nullable', 'string'],
             'due_date' => ['nullable', 'date'],
         ];
+    }
+
+    /**
+     * Ticket slugs are unique per project (and derived from the name), so names
+     * like "Fix login" and "Fix Login!" would collide at the database level.
+     */
+    private function uniqueSlugRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (! $this->project_id || ! is_string($value)) {
+                return;
+            }
+
+            $existing = Ticket::query()
+                ->with('project:id,key')
+                ->where('project_id', $this->project_id)
+                ->where('slug', Str::slug($value))
+                ->when($this->ticket, fn (Builder $query): Builder => $query->whereKeyNot($this->ticket->id))
+                ->first();
+
+            if ($existing) {
+                $fail("{$existing->issue_key} already has this name. Ticket names must be unique within a project.");
+            }
+        };
     }
 
     public function mount(): void
