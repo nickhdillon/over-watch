@@ -1,5 +1,5 @@
 <div>
-    <flux:modal wire:model.self="show_ticket_form" name="ticket-form" class="w-90! sm:w-xl!" x-on:close="$wire.resetForm()">
+    <flux:modal wire:model.self="show_ticket_form" name="ticket-form" class="w-90! sm:w-xl!" x-on:close="$wire.resetForm(); $dispatch('ticket-form-closed')">
         <div class="space-y-6">
             <div class="space-y-2">
                 <flux:heading size="lg" class="flex items-center gap-2">
