@@ -7,9 +7,13 @@ use App\Models\Release;
 use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +37,18 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         $this->configureDefaults();
+        $this->configureMcp();
+    }
+
+    /**
+     * OAuth consent screen and rate limit for the MCP server (routes/ai.php).
+     */
+    protected function configureMcp(): void
+    {
+        Passport::authorizationView('mcp.authorize');
+
+        RateLimiter::for('mcp', fn (Request $request): Limit => Limit::perMinute(120)
+            ->by($request->user()?->id ?: $request->ip()));
     }
 
     /**
