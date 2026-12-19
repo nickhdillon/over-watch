@@ -146,6 +146,58 @@ it('ignores tags that do not belong to the project', function () {
     expect($ticket->fresh()->tags)->toBeEmpty();
 });
 
+it('rejects a new ticket whose name collides with an existing ticket slug', function () {
+    $project = Project::first();
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->set('project_id', $project->id)
+        ->set('name', 'Test Ticket!')
+        ->call('save')
+        ->assertHasErrors(['name']);
+
+    $this->assertDatabaseCount('tickets', 2);
+});
+
+it('rejects renaming a ticket to another ticket\'s name', function () {
+    $project = Project::first();
+    $ticket = Ticket::query()->where('slug', 'test-ticket-2')->firstOrFail();
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->call('loadTicket', $ticket->id)
+        ->set('name', 'test ticket')
+        ->call('save')
+        ->assertHasErrors(['name']);
+
+    expect($ticket->fresh()->name)->toBe('Test ticket 2');
+});
+
+it('lets a ticket keep its own name when saving', function () {
+    $project = Project::first();
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->call('loadTicket', Ticket::first()->id)
+        ->set('description', 'Updated description')
+        ->call('save')
+        ->assertHasNoErrors();
+});
+
+it('allows the same ticket name in a different project', function () {
+    $other_project = Project::factory()->create([
+        'owner_id' => User::first()->id,
+        'name' => 'Alpha Project',
+        'key' => 'ALPH',
+        'slug' => 'alpha-project',
+    ]);
+
+    $other_project->users()->attach(User::first()->id, ['role' => ProjectRole::OWNER->value]);
+
+    livewire(TicketForm::class, ['project' => $other_project])
+        ->set('project_id', $other_project->id)
+        ->set('name', 'Test ticket')
+        ->call('save')
+        ->assertHasNoErrors();
+});
+
 it('can reset the form', function () {
     livewire(TicketForm::class)
         ->call('resetForm')
