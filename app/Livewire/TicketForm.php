@@ -98,7 +98,7 @@ class TicketForm extends Component
             ->find($this->project_id)
             ?->tags()
             ->select(['name', 'color'])
-            ->orderBy('name')
+            ->alphabetical()
             ->get()
             ->map(function ($tag): array {
                 /** @var Tag $tag */

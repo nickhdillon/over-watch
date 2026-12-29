@@ -8,6 +8,7 @@ use App\Enums\Status;
 use App\Livewire\ReleaseTicketList;
 use App\Models\Project;
 use App\Models\Release;
+use App\Models\Tag;
 use App\Models\Ticket;
 use App\Models\User;
 use function Pest\Livewire\livewire;
@@ -55,6 +56,24 @@ it('loads board tickets', function () {
     $component = livewire(ReleaseTicketList::class, ['release' => Release::first(), 'view' => 'board']);
 
     expect($component->instance()->boardTickets())->toHaveCount(2);
+});
+
+it('sorts board ticket tags alphabetically regardless of case', function () {
+    $ticket = Ticket::first();
+
+    $tags = Tag::factory(3)
+        ->for(Project::first())
+        ->sequence(['name' => 'Urgent'], ['name' => 'frontend'], ['name' => 'Backend'])
+        ->create();
+
+    $ticket->tags()->attach($tags);
+
+    $component = livewire(ReleaseTicketList::class, ['release' => Release::first(), 'view' => 'board']);
+
+    expect($component->instance()->boardTickets()->find($ticket)->tags->pluck('name')->all())
+        ->toBe(['Backend', 'frontend', 'Urgent'])
+        ->and($component->instance()->ticketFilterTags()->pluck('name')->all())
+        ->toBe(['Backend', 'frontend', 'Urgent']);
 });
 
 it('groups board tickets by status', function () {

@@ -243,14 +243,14 @@ trait HandlesTicketQuery
     public function ticketFilterTags(): Collection
     {
         if (isset($this->release)) {
-            return $this->release->project->tags()->orderBy('name')->get()->unique('name')->values();
+            return $this->release->project->tags()->alphabetical()->get()->unique('name')->values();
         }
 
         return isset($this->project)
-            ? $this->project->tags()->orderBy('name')->get()->unique('name')->values()
+            ? $this->project->tags()->alphabetical()->get()->unique('name')->values()
             : Tag::query()
                 ->whereIn('project_id', auth()->user()->projects()->select('projects.id'))
-                ->orderBy('name')
+                ->alphabetical()
                 ->get()
                 ->unique('name')
                 ->values();

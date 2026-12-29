@@ -71,6 +71,9 @@ class Project extends Model
         return $this->hasMany(Ticket::class);
     }
 
+    /**
+     * @return HasMany<Tag, $this>
+     */
     public function tags(): HasMany
     {
         return $this->hasMany(Tag::class);

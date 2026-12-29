@@ -19,7 +19,7 @@ class TagList extends Component
     {
         return $this->project
             ->tags()
-            ->orderBy('name')
+            ->alphabetical()
             ->get();
     }
 

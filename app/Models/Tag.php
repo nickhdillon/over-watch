@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\Color;
 use Database\Factories\TagFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,5 +39,14 @@ class Tag extends Model
     public function tickets(): BelongsToMany
     {
         return $this->belongsToMany(Ticket::class);
+    }
+
+    /**
+     * Order alphabetically, ignoring case.
+     */
+    #[Scope]
+    protected function alphabetical(Builder $query): Builder
+    {
+        return $query->orderByRaw('LOWER(name)')->orderBy('name');
     }
 }

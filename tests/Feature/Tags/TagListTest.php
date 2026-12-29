@@ -27,3 +27,21 @@ test('component can render', function () {
         ->assertSeeText('Bug')
         ->assertHasNoErrors();
 });
+
+it('sorts tags alphabetically regardless of case', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $project = Project::factory()->create(['owner_id' => $user->id]);
+
+    $project->users()->attach($user->id, ['role' => ProjectRole::OWNER->value]);
+
+    Tag::factory(3)
+        ->for($project)
+        ->sequence(['name' => 'Urgent'], ['name' => 'frontend'], ['name' => 'Backend'])
+        ->create();
+
+    livewire(TagList::class, ['project' => $project])
+        ->assertSeeTextInOrder(['Backend', 'frontend', 'Urgent']);
+});

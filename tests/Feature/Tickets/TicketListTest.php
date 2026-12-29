@@ -437,6 +437,36 @@ it('filters tickets by tag, project, and release', function () {
         ->first()->id->toBe($matching_ticket->id);
 });
 
+it('sorts board ticket tags alphabetically regardless of case', function () {
+    $ticket = Ticket::first();
+
+    $tags = Tag::factory(3)
+        ->for(Project::first())
+        ->sequence(['name' => 'Urgent'], ['name' => 'frontend'], ['name' => 'Backend'])
+        ->create();
+
+    $ticket->tags()->attach($tags);
+
+    $component = livewire(TicketList::class, ['view' => 'board']);
+
+    expect($component->instance()->boardTickets()->find($ticket)->tags->pluck('name')->all())
+        ->toBe(['Backend', 'frontend', 'Urgent']);
+});
+
+it('sorts tag filters alphabetically regardless of case', function (bool $scoped) {
+    $project = Project::first();
+
+    Tag::factory(3)
+        ->for($project)
+        ->sequence(['name' => 'Urgent'], ['name' => 'frontend'], ['name' => 'Backend'])
+        ->create();
+
+    $component = livewire(TicketList::class, ['project' => $scoped ? $project : null, 'view' => 'board']);
+
+    expect($component->instance()->ticketFilterTags()->pluck('name')->all())
+        ->toBe(['Backend', 'frontend', 'Urgent']);
+})->with(['all projects' => false, 'single project' => true]);
+
 it('lists each tag name once and filters matching tags across projects', function () {
     $user = User::first();
     $first_project = Project::first();

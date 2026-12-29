@@ -122,6 +122,25 @@ it('can update a ticket attached to a release', function () {
         ->assertDispatched('ticket-saved');
 });
 
+it('sorts project tags alphabetically regardless of case', function () {
+    $project = Project::factory()->create([
+        'owner_id' => auth()->id(),
+        'name' => 'Other Project',
+        'key' => 'OTHER',
+    ]);
+    $project->users()->attach(auth()->id(), ['role' => ProjectRole::OWNER->value]);
+
+    Tag::factory(3)
+        ->for($project)
+        ->sequence(['name' => 'Urgent'], ['name' => 'frontend'], ['name' => 'Backend'])
+        ->create();
+
+    $component = livewire(TicketForm::class, ['project' => $project]);
+
+    expect(array_column($component->get('project_tags'), 'name'))
+        ->toBe(['Backend', 'frontend', 'Urgent']);
+});
+
 it('syncs selected tags to the ticket on save', function () {
     $project = Project::first();
     $ticket = Ticket::first();
