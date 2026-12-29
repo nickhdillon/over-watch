@@ -176,7 +176,7 @@
                                                         </p>
                                                     </div>
 
-                                                    <div class="relative z-20 flex items-center gap-1">
+                                                    <div class="relative z-20 flex items-center gap-2">
                                                         @if ($ticket->tags->isNotEmpty())
                                                             <div class="pointer-events-none flex items-center flex-wrap gap-1.5">
                                                                 @foreach ($ticket->tags->take(1) as $tag)
@@ -192,7 +192,9 @@
                                                                 @endif
                                                             </div>
                                                         @endif
-                                                    
+
+                                                        <x-due-date :$ticket />
+
                                                         <div class="pointer-events-auto flex ml-auto justify-end items-center gap-1">
                                                             <livewire:priority-switcher :model="$ticket" />
 
@@ -309,6 +311,8 @@
                                     </div>
 
                                     <div class="pointer-events-auto z-20 flex shrink-0 items-center gap-2.5 sm:gap-6">
+                                        <x-due-date :$ticket compact />
+
                                         <livewire:status-switcher
                                             :model="$ticket"
                                             :wire:key="'list-status-switcher-'.$ticket->id"
