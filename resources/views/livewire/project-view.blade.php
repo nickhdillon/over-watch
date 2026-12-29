@@ -159,6 +159,6 @@
             @endforelse
         </div>
 
-        <livewire:ticket-form :$project />
+        <livewire:ticket-form wire:key="ticket-form" :$project />
     </div>
 </div>

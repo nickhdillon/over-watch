@@ -400,3 +400,50 @@ test('component can render with no project', function () {
     livewire(TicketList::class, ['view' => 'board'])
         ->assertHasNoErrors();
 });
+
+it('refreshes when a ticket is saved', function () {
+    $component = livewire(TicketList::class, ['view' => 'list']);
+
+    Ticket::first()->update(['name' => 'Renamed ticket']);
+
+    $component
+        ->dispatch('ticket-saved')
+        ->assertSee('Renamed ticket');
+});
+
+it('returns to the last page when deleting a ticket empties the current one', function () {
+    Ticket::factory(24)
+        ->for(Project::first())
+        ->for(User::first(), 'assignee')
+        ->sequence(fn ($sequence) => [
+            'name' => 'Extra ticket '.$sequence->index,
+            'sequence' => $sequence->index + 3,
+            'position' => $sequence->index + 3,
+        ])
+        ->create();
+
+    $component = livewire(TicketList::class, ['view' => 'list'])
+        ->call('setPage', 2);
+
+    Ticket::query()->orderByDesc('position')->first()->delete();
+
+    $component->dispatch('ticket-deleted');
+
+    expect($component->instance()->getPage())->toBe(1);
+});
+
+it('only refreshes after a status update when the list depends on it', function (array $parameters, bool $has_due_date, bool $refreshes) {
+    $component = livewire(TicketList::class, ['view' => 'list', ...$parameters]);
+
+    Ticket::first()->update(['name' => 'Renamed ticket']);
+
+    $component->dispatch('ticket-status-updated', has_due_date: $has_due_date);
+
+    expect(str_contains($component->effects['html'] ?? '', 'Renamed ticket'))->toBe($refreshes);
+})->with([
+    'no dependency' => [[], false, false],
+    'due date' => [[], true, true],
+    'sorted by status' => [['sort' => 'status'], false, true],
+    'filtered by status' => [['filters' => [Status::OPEN->value]], false, true],
+    'filtered by priority' => [['filters' => [Priority::MEDIUM->value]], false, false],
+]);

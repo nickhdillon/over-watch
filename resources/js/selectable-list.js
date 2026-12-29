@@ -9,6 +9,10 @@ export default () => ({
 			: [...this.selectedTickets, id]
 	},
 
+	deselectTicket(id) {
+		this.selectedTickets = this.selectedTickets.filter(ticketId => ticketId !== String(id))
+	},
+
 	isSelected(id) {
 		return this.selectedTickets.includes(String(id))
 	},

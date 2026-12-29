@@ -9,10 +9,12 @@ use Livewire\Component;
 use App\Models\Project;
 use App\Models\Release;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+#[On(['ticket-saved', 'ticket-deleted'])]
 class Dashboard extends Component
 {
     private function recentViewsFor(string $type): Collection

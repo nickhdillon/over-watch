@@ -9,7 +9,11 @@ use App\Models\Ticket;
 use App\Models\Project;
 use App\Models\Release;
 use App\Enums\ProjectRole;
+use App\Livewire\Dashboard;
+use App\Livewire\ProjectView;
+use App\Livewire\ReleaseTicketList;
 use App\Livewire\TicketForm;
+use App\Livewire\TicketList;
 use function Pest\Livewire\livewire;
 
 beforeEach(function () {
@@ -58,7 +62,34 @@ it('can create a ticket', function () {
         ->set('name', 'Finish MVP')
         ->call('save')
         ->assertHasNoErrors()
-        ->assertRedirect("/projects/{$project->slug}/tickets?view=list");
+        ->assertNoRedirect()
+        ->assertDispatched('ticket-saved')
+        ->assertDispatched('modal-close')
+        ->assertDispatched('toast-show', slots: ['text' => "{$project->key}-3 created."]);
+});
+
+it('adds new tickets to the current release', function () {
+    $release = Release::first();
+
+    livewire(TicketForm::class, ['project' => $release->project, 'release' => $release])
+        ->set('name', 'First release ticket')
+        ->call('save')
+        ->call('resetForm')
+        ->set('name', 'Second release ticket')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($release->tickets()->pluck('name')->all())
+        ->toBe(['First release ticket', 'Second release ticket']);
+});
+
+it('does not carry a release over to the next ticket', function () {
+    $release = Release::first();
+
+    livewire(TicketForm::class, ['project' => $release->project])
+        ->set('release_id', $release->id)
+        ->call('resetForm')
+        ->assertSet('release_id', null);
 });
 
 it('can update a ticket', function () {
@@ -70,7 +101,10 @@ it('can update a ticket', function () {
         ->set('tags', [Tag::first()->name])
         ->call('save')
         ->assertHasNoErrors()
-        ->assertRedirect("/projects/{$project->slug}/tickets?view=list");
+        ->assertNoRedirect()
+        ->assertDispatched('ticket-saved')
+        ->assertDispatched('ticket-saved.'.Ticket::first()->id)
+        ->assertDispatched('toast-show', slots: ['text' => "{$project->key}-1 updated."]);
 });
 
 it('can update a ticket attached to a release', function () {
@@ -84,7 +118,8 @@ it('can update a ticket attached to a release', function () {
         ->set('tags', [Tag::first()->name])
         ->call('save')
         ->assertHasNoErrors()
-        ->assertRedirect("/projects/{$project->slug}/releases/{$release->slug}?view=list");
+        ->assertNoRedirect()
+        ->assertDispatched('ticket-saved');
 });
 
 it('syncs selected tags to the ticket on save', function () {
@@ -161,10 +196,19 @@ it('can reset the form with project', function () {
 });
 
 it('can delete a ticket', function () {
-    livewire(TicketForm::class, ['ticket' => Ticket::first(), 'view' => 'list'])
+    $ticket = Ticket::first();
+
+    livewire(TicketForm::class)
+        ->call('loadTicket', $ticket->id)
         ->call('delete')
         ->assertHasNoErrors()
-        ->assertRedirect('/tickets?view=list');
+        ->assertNoRedirect()
+        ->assertDispatched('ticket-deleted', ticket_id: $ticket->id)
+        ->assertDispatched('modal-close')
+        ->assertDispatched('toast-show', slots: ['text' => "{$ticket->issue_key} deleted."])
+        ->call('resetForm')
+        ->assertSet('ticket', null)
+        ->assertHasNoErrors();
 
     $this->assertDatabaseCount('tickets', 1);
 });
@@ -173,3 +217,30 @@ test('component can render', function () {
     livewire(TicketForm::class)
         ->assertHasNoErrors();
 });
+
+it('keeps the same form mounted when the page around it refreshes', function (string $page, Closure $parameters) {
+    [$first, $second] = Ticket::all();
+
+    $first->update(['release_id' => Release::first()->id]);
+    $first->trackRecentView();
+
+    $component = livewire($page, $parameters());
+
+    $form = $component->snapshot['memo']['children']['ticket-form'];
+
+    $second->update(['release_id' => Release::first()->id]);
+    $second->trackRecentView();
+    $component->dispatch('ticket-saved');
+
+    $first->delete();
+    $component->dispatch('ticket-deleted');
+
+    expect($component->snapshot['memo']['children']['ticket-form'])->toBe($form);
+})->with([
+    'dashboard' => [Dashboard::class, fn () => []],
+    'project' => [ProjectView::class, fn () => ['project' => Project::first()]],
+    'ticket list' => [TicketList::class, fn () => ['view' => 'list']],
+    'ticket board' => [TicketList::class, fn () => ['view' => 'board']],
+    'release list' => [ReleaseTicketList::class, fn () => ['release' => Release::first(), 'view' => 'list']],
+    'release board' => [ReleaseTicketList::class, fn () => ['release' => Release::first(), 'view' => 'board']],
+]);

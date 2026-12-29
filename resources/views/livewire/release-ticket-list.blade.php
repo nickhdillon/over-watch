@@ -1,4 +1,4 @@
-<div x-data="selectableList()">
+<div x-data="selectableList()" x-on:ticket-deleted.window="deselectTicket($event.detail.ticket_id)">
     <div class="p-4 sm:py-12 mx-auto sm:w-11/12 max-w-360">
         <div class="mb-3 flex items-center justify-between gap-4">
             <div class="flex items-center justify-between gap-4 sm:justify-start">
@@ -360,6 +360,6 @@
     </div>
 
     <x-ticket-bulk-actions-toolbar :releases="$this->releases"/>
-
-    <livewire:ticket-form :$view :project="$release->project" :$release />
+        
+    <livewire:ticket-form wire:key="ticket-form" :project="$release->project" :$release />
 </div>

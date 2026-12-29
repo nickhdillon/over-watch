@@ -33,7 +33,9 @@ class StatusSwitcher extends Component
             'completed_at' => $this->status === Status::DONE ? now() : null,
         ]);
 
-        $this->redirect(url()->previous(), navigate: true);
+        if ($this->model instanceof Ticket) {
+            $this->dispatch('ticket-status-updated', has_due_date: $this->model->due_date !== null);
+        }
     }
 
     public function render(): View

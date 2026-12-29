@@ -9,11 +9,17 @@ use App\Enums\Status;
 use App\Models\Project;
 use App\Models\Release;
 use App\Models\Tag;
+use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 
+/**
+ * @property-read LengthAwarePaginator<int, Ticket> $tickets
+ */
 trait HandlesTicketQuery
 {
     #[Url(as: 'filter', except: [])]
@@ -32,6 +38,35 @@ trait HandlesTicketQuery
         $this->setFilters($this->filters);
 
         $this->normalizeTicketSort();
+    }
+
+    #[On(['ticket-saved', 'ticket-deleted'])]
+    public function refreshTickets(): void
+    {
+        $last_page = $this->tickets->lastPage();
+
+        if ($this->getPage() > $last_page) {
+            $this->setPage($last_page);
+
+            unset($this->tickets);
+        }
+    }
+
+    #[On('ticket-status-updated')]
+    public function refreshTicketsAfterStatusUpdate(bool $has_due_date): void
+    {
+        $is_filtered_by_status = $this->ticketStatusFilters()
+            ->intersect($this->filters)
+            ->isNotEmpty();
+
+        // The switcher already shows its new status, so only refresh if something else depends on it.
+        if (! $has_due_date && ! $is_filtered_by_status && $this->sort !== 'status') {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->refreshTickets();
     }
 
     public function syncDraftFilters(): void

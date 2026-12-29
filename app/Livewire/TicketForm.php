@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Release;
 use App\Models\Tag;
 use App\Models\Ticket;
+use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -24,8 +25,6 @@ class TicketForm extends Component
     use AuthorizesRequests;
 
     public bool $show_ticket_form = false;
-
-    public string $view = 'list';
 
     public Collection $projects;
 
@@ -72,6 +71,8 @@ class TicketForm extends Component
         if ($this->project) {
             $this->project_id = $this->project->id;
         }
+
+        $this->release_id = $this->release?->id;
 
         $this->getProjects()
             ->getProjectTags()
@@ -179,6 +180,8 @@ class TicketForm extends Component
             ? $this->project->id
             : null;
 
+        $this->release_id = $this->release?->id;
+
         $this->getProjectTags();
         $this->getReleases($this->project_id);
     }
@@ -200,31 +203,6 @@ class TicketForm extends Component
                 fn (Builder $query): Builder => $query->whereNull('status'),
             )
             ->max('position')) + 1;
-    }
-
-    private function redirectAfterAction(): void
-    {
-        $parameters = array_filter([
-            'project' => $this->project,
-            'release' => $this->release,
-            'view' => $this->view,
-        ]);
-
-        if ($this->release) {
-            $this->redirectRoute(
-                'project.release.view',
-                $parameters,
-                navigate: true,
-            );
-
-            return;
-        }
-
-        $this->redirectRoute(
-            $this->project ? 'project.tickets' : 'tickets',
-            $parameters,
-            navigate: true,
-        );
     }
 
     public function save(): void
@@ -274,18 +252,33 @@ class TicketForm extends Component
 
         $ticket->tags()->sync($tag_ids);
 
-        $this->redirectAfterAction();
+        $this->dispatch('ticket-saved');
+        $this->dispatch("ticket-saved.{$ticket->id}");
+
+        Flux::modals()->close();
+        Flux::toast(
+            $is_creating ? "{$ticket->issue_key} created." : "{$ticket->issue_key} updated.",
+            variant: 'success',
+        );
     }
 
     public function delete(): void
     {
-        if ($this->ticket) {
-            $this->authorize('delete', $this->ticket);
+        if (! $this->ticket) {
+            return;
         }
 
-        $this->ticket?->delete();
+        $this->authorize('delete', $this->ticket);
 
-        $this->redirectAfterAction();
+        $ticket_id = $this->ticket->id;
+        $issue_key = $this->ticket->issue_key;
+
+        $this->ticket->delete();
+
+        $this->dispatch('ticket-deleted', ticket_id: $ticket_id);
+
+        Flux::modals()->close();
+        Flux::toast("{$issue_key} deleted.", variant: 'success');
     }
 
     public function render(): View

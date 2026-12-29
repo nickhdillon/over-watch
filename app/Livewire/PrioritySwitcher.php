@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Ticket;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class PrioritySwitcher extends Component
@@ -20,6 +21,12 @@ class PrioritySwitcher extends Component
     public Priority $priority;
 
     public function mount(): void
+    {
+        $this->priority = $this->model->priority;
+    }
+
+    #[On('ticket-saved.{model.id}')]
+    public function syncPriority(): void
     {
         $this->priority = $this->model->priority;
     }

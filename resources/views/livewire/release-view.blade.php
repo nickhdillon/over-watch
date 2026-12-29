@@ -1,4 +1,9 @@
-<div x-on:release-ticket-group-updated.window="$wire.$island('release-metadata').$refresh()">
+<div
+    x-on:release-ticket-group-updated.window="$wire.$island('release-metadata').$refresh()"
+    x-on:ticket-saved.window="$wire.$island('release-metadata').$refresh()"
+    x-on:ticket-deleted.window="$wire.$island('release-metadata').$refresh()"
+    x-on:ticket-status-updated.window="$wire.$island('release-metadata').$refresh()"
+>
     <div class="p-4 sm:w-11/12 max-w-360 space-y-5 mx-auto">
         <div>
             <div class="flex items-center justify-between gap-2.5">

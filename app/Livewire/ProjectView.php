@@ -9,11 +9,13 @@ use App\Models\Project;
 use Livewire\Component;
 use App\Models\RecentView;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\On;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+#[On(['ticket-saved', 'ticket-deleted'])]
 class ProjectView extends Component
 {
     public Project $project;

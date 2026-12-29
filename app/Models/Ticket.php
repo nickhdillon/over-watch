@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
 
 /**
  * @property Project $project
+ * @property-read string $issue_key
  * @property Carbon|null $due_date
  * @property Status|null $status
  * @property Priority|null $priority
