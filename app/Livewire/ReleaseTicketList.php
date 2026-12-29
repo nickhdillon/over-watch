@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Enums\Status;
+use App\Livewire\Concerns\HandlesBulkTicketActions;
 use App\Livewire\Concerns\HandlesTicketQuery;
-use App\Livewire\Concerns\HandlesTicketReleases;
 use App\Models\Project;
 use App\Models\Release;
 use App\Models\Ticket;
@@ -22,8 +22,8 @@ use Livewire\WithPagination;
 
 class ReleaseTicketList extends Component
 {
+    use HandlesBulkTicketActions;
     use HandlesTicketQuery;
-    use HandlesTicketReleases;
     use WithPagination;
 
     public Release $release;
@@ -94,6 +94,8 @@ class ReleaseTicketList extends Component
 
         return $project
             ->releases()
+            ->with('project')
+            ->whereKeyNot($this->release->id)
             ->orderBy('name')
             ->get();
     }
@@ -102,7 +104,7 @@ class ReleaseTicketList extends Component
     {
         DB::transaction(function () use ($items): void {
             foreach ($items as $item) {
-                Ticket::query()
+                $this->ticketQuery()
                     ->whereKey($item['value'])
                     ->update(['position' => $item['order']]);
             }
@@ -116,7 +118,7 @@ class ReleaseTicketList extends Component
                 $status = $group['value'];
 
                 foreach ($group['items'] as $item) {
-                    Ticket::query()
+                    $this->ticketQuery()
                         ->whereKey($item['value'])
                         ->update([
                             'status' => $status,

@@ -108,6 +108,24 @@ it('can update ticket group order', function () {
         ->assertHasNoErrors();
 });
 
+it('ignores sorting on tickets outside the release', function () {
+    $ticket = Ticket::factory()
+        ->for(Project::first())
+        ->for(User::first(), 'assignee')
+        ->create(['name' => 'Outside ticket', 'sequence' => 3, 'status' => Status::OPEN]);
+
+    livewire(ReleaseTicketList::class, ['release' => Release::first(), 'view' => 'board'])
+        ->call('updateTicketOrder', [['value' => $ticket->id, 'order' => 5]])
+        ->call('updateTicketGroupOrder', [[
+            'value' => Status::DONE->value,
+            'items' => [['value' => $ticket->id, 'order' => 5]],
+        ]]);
+
+    expect($ticket->fresh())
+        ->status->toBe(Status::OPEN)
+        ->position->toBe(0);
+});
+
 it('updates completion when moving tickets between status groups', function () {
     $release = Release::first();
     $ticket = Ticket::first();
@@ -137,6 +155,21 @@ it('updates completion when moving tickets between status groups', function () {
         ->assertHasNoErrors();
 
     expect($ticket->refresh()->completed_at)->toBeNull();
+});
+
+it('offers other releases and refreshes progress when removing tickets', function () {
+    $release = Release::first();
+    $other_release = Release::factory()->for($release->project)->for(User::first())->create(['name' => 'Next release']);
+
+    $component = livewire(ReleaseTicketList::class, ['release' => $release, 'view' => 'list']);
+
+    expect($component->instance()->releases()->modelKeys())->toBe([$other_release->id]);
+
+    $component
+        ->call('removeTicketsFromRelease', $release->tickets->modelKeys())
+        ->assertDispatched('release-ticket-group-updated');
+
+    expect($release->tickets()->count())->toBe(0);
 });
 
 it('renders a skeleton while list tickets load', function () {
@@ -227,7 +260,7 @@ test('component can render', function () {
     $release = Release::first();
 
     livewire(ReleaseTicketList::class, ['release' => $release, 'view' => 'board'])
-        ->assertSee($release->name)
+        ->assertSee('New ticket')
         ->assertHasNoErrors();
 });
 

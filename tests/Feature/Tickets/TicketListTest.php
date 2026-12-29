@@ -141,10 +141,31 @@ it('can add ticket to release', function () {
         ->create();
 
     livewire(TicketList::class, ['project' => $project, 'view' => 'board'])
-        ->call('addTicketsToRelease', [$ticket->id], $release->id, $release->name)
+        ->call('addTicketsToRelease', [$ticket->id], $release->id)
         ->assertHasNoErrors();
 
     expect($ticket->fresh()->release_id)->toBe($release->id);
+});
+
+it('skips tickets that are already in the release', function () {
+    $release = Release::factory()->for(Project::first())->for(User::first())->create();
+
+    [$existing, $new] = Ticket::query()->orderBy('id')->get()->all();
+
+    $updated_at = now()->subWeek()->startOfSecond();
+
+    Ticket::query()->whereKey($existing->id)->update([
+        'release_id' => $release->id,
+        'updated_at' => $updated_at,
+    ]);
+
+    livewire(TicketList::class, ['view' => 'list'])
+        ->call('addTicketsToRelease', [$existing->id], $release->id)
+        ->call('addTicketsToRelease', [$existing->id, $new->id], $release->id)
+        ->assertHasNoErrors();
+
+    expect($new->refresh()->release_id)->toBe($release->id)
+        ->and((string) $existing->refresh()->updated_at)->toBe((string) $updated_at);
 });
 
 it('can remove ticket from release', function () {
@@ -164,6 +185,82 @@ it('can remove ticket from release', function () {
         ->assertHasNoErrors();
 
     expect($ticket->fresh()->release_id)->toBe(null);
+});
+
+it('can bulk update status and priority', function () {
+    $completed_at = now()->subWeek()->startOfSecond();
+
+    [$open, $done] = Ticket::query()->orderBy('id')->get()->all();
+
+    $done->forceFill(['status' => Status::DONE, 'completed_at' => $completed_at])->save();
+
+    livewire(TicketList::class, ['view' => 'list'])
+        ->call('updateTicketsStatus', [$open->id, $done->id], Status::DONE->value)
+        ->call('updateTicketsPriority', [$open->id, $done->id], Priority::HIGH->value)
+        ->assertHasNoErrors();
+
+    expect($open->refresh())
+        ->status->toBe(Status::DONE)
+        ->priority->toBe(Priority::HIGH)
+        ->completed_at->not->toBeNull()
+        ->and((string) $done->refresh()->completed_at)
+        ->toBe((string) $completed_at);
+});
+
+it('can bulk delete tickets', function () {
+    livewire(TicketList::class, ['view' => 'list'])
+        ->call('deleteTickets', [Ticket::first()->id])
+        ->assertHasNoErrors();
+
+    expect(Ticket::count())->toBe(1);
+});
+
+it('ignores bulk actions and sorting on tickets outside the list', function () {
+    $ticket = Ticket::factory()
+        ->for(Project::factory()->for(User::factory(), 'owner'))
+        ->for(User::factory(), 'assignee')
+        ->create(['status' => Status::OPEN]);
+
+    livewire(TicketList::class, ['view' => 'list'])
+        ->call('updateTicketsStatus', [$ticket->id], Status::DONE->value)
+        ->call('deleteTickets', [$ticket->id])
+        ->call('updateTicketOrder', [['value' => $ticket->id, 'order' => 5]])
+        ->call('updateTicketGroupOrder', [[
+            'value' => Status::DONE->value,
+            'items' => [['value' => $ticket->id, 'order' => 5]],
+        ]]);
+
+    expect($ticket->fresh())
+        ->status->toBe(Status::OPEN)
+        ->position->toBe(0);
+});
+
+it('does not add tickets to a release in another project', function () {
+    $release = Release::factory()
+        ->for(Project::factory()->for(User::first(), 'owner')->state(['name' => 'Other project', 'key' => 'OTH']))
+        ->for(User::first())
+        ->create();
+
+    livewire(TicketList::class, ['view' => 'list'])
+        ->call('addTicketsToRelease', [Ticket::first()->id], $release->id)
+        ->assertStatus(422);
+
+    expect(Ticket::first()->release_id)->toBeNull();
+});
+
+it('only shows bulk release actions when the project has releases', function () {
+    $project = Project::first();
+
+    livewire(TicketList::class, ['project' => $project, 'view' => 'list'])
+        ->assertDontSeeHtml('addTicketsToRelease')
+        ->assertDontSeeHtml('removeTicketsFromRelease');
+
+    // Releases created by a teammate count too.
+    Release::factory()->for($project)->for(User::factory())->create();
+
+    livewire(TicketList::class, ['project' => $project, 'view' => 'list'])
+        ->assertSeeHtml('addTicketsToRelease')
+        ->assertSeeHtml('removeTicketsFromRelease');
 });
 
 it('renders a skeleton while list tickets load', function () {

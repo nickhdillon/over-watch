@@ -3,28 +3,22 @@
         <div class="mb-3 flex items-center justify-between gap-4">
             <div class="flex items-center justify-between gap-4 sm:justify-start">
                 <div class="group flex items-center">
-                    <div
-                        x-cloak
-                        x-show="$wire.view === 'list'"
-                        class="hidden w-0 overflow-x-hidden py-px transition-all sm:flex sm:group-hover:w-6.5"
-                        x-bind:class="{ 'w-6.5': selectedTickets.length }"
-                    >
-                        <flux:checkbox
-                            type="checkbox"
-                            class="size-4 rounded border-neutral-300"
-                            x-ref="selectAllCheckbox"
-                            x-bind:checked="selectedTickets.length === {{ $this->tickets->count() }}"
-                            x-effect="
-                                $refs.selectAllCheckbox.indeterminate =
-                                    selectedTickets.length > 0 && selectedTickets.length < {{ $this->tickets->count() }}
-                            "
-                            x-on:click="
-                                selectedTickets.length === {{ $this->tickets->count() }}
-                                    ? selectedTickets = []
-                                    : selectedTickets = @js($this->tickets->pluck('id')->map(fn ($id) => (string) $id)->values())
-                            "
-                        />
-                    </div>
+                    @if ($view === 'list')
+                        <div
+                            x-cloak
+                            class="hidden w-0 overflow-x-hidden py-px transition-all sm:flex sm:group-hover:w-6.5"
+                            x-bind:class="{ 'w-6.5': selectedTickets.length }"
+                        >
+                            <flux:checkbox
+                                type="checkbox"
+                                class="size-4 rounded border-neutral-300"
+                                x-ref="selectAllCheckbox"
+                                x-bind:checked="allSelected()"
+                                x-effect="$refs.selectAllCheckbox.indeterminate = selectedTickets.length > 0 && ! allSelected()"
+                                x-on:click="toggleAll()"
+                            />
+                        </div>
+                    @endif
 
                     <h1 class="font-medium">Tickets</h1>
                 </div>
@@ -254,6 +248,11 @@
                     @endplaceholder
 
                     <div
+                        hidden
+                        x-init="setPageTickets(@js($this->tickets->getCollection()->map->only(['id', 'project_id', 'release_id'])->values()))"
+                    ></div>
+
+                    <div
                         wire:sortable="updateTicketOrder"
                         wire:sortable.options="{ animation: 100 }"
                         x-responsive-sortable-handle
@@ -315,12 +314,12 @@
 
                                         <livewire:status-switcher
                                             :model="$ticket"
-                                            :wire:key="'list-status-switcher-'.$ticket->id"
+                                            :wire:key="'list-status-switcher-'.$ticket->id.'-'.$ticket->status->value"
                                         />
 
                                         <livewire:priority-switcher
                                             :model="$ticket"
-                                            :wire:key="'list-priority-switcher-'.$ticket->id"
+                                            :wire:key="'list-priority-switcher-'.$ticket->id.'-'.$ticket->priority->value"
                                         />
 
                                         @if ($ticket->assignee->avatar)
@@ -359,7 +358,9 @@
         @endif
     </div>
 
-    <x-ticket-bulk-actions-toolbar :releases="$this->releases"/>
+    @if ($view === 'list')
+        <x-ticket-bulk-actions-toolbar :releases="$this->releases" :$release />
+    @endif
         
     <livewire:ticket-form wire:key="ticket-form" :project="$release->project" :$release />
 </div>

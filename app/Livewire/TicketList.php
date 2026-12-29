@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Enums\Status;
+use App\Livewire\Concerns\HandlesBulkTicketActions;
 use App\Livewire\Concerns\HandlesTicketQuery;
-use App\Livewire\Concerns\HandlesTicketReleases;
 use App\Models\Project;
+use App\Models\Release;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -24,8 +25,8 @@ use Livewire\WithPagination;
 
 class TicketList extends Component
 {
+    use HandlesBulkTicketActions;
     use HandlesTicketQuery;
-    use HandlesTicketReleases;
     use WithPagination;
 
     #[Url(keep: true)]
@@ -92,13 +93,15 @@ class TicketList extends Component
     #[Computed]
     public function releases(): Collection
     {
-        return auth()
-            ->user()
-            ->releases()
+        return Release::query()
             ->with('project')
             ->when(
                 $this->project,
-                fn (Builder $query): Builder => $query->whereBelongsTo($this->project)
+                fn (Builder $query): Builder => $query->whereBelongsTo($this->project),
+                fn (Builder $query): Builder => $query->whereIn(
+                    'project_id',
+                    auth()->user()->projects()->select('projects.id'),
+                ),
             )
             ->orderBy('name')
             ->get();
@@ -108,7 +111,7 @@ class TicketList extends Component
     {
         DB::transaction(function () use ($items): void {
             foreach ($items as $item) {
-                Ticket::query()
+                $this->ticketQuery()
                     ->whereKey($item['value'])
                     ->update(['position' => $item['order']]);
             }
@@ -122,7 +125,7 @@ class TicketList extends Component
                 $status = $group['value'];
 
                 foreach ($group['items'] as $item) {
-                    Ticket::query()
+                    $this->ticketQuery()
                         ->whereKey($item['value'])
                         ->update([
                             'status' => $status,
