@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 trait HasPriority
 {
     #[Scope]
-    public function orderByPriority(Builder $query, string $direction = 'asc'): Builder
+    protected function orderByPriority(Builder $query, string $direction = 'asc'): Builder
     {
         $direction = Str::lower($direction) === 'desc' ? 'DESC' : 'ASC';
 

@@ -283,18 +283,10 @@ it('resets pagination when the search is updated', function () {
         ->assertSet('paginators.page', 1);
 });
 
-it('sorts tickets by name, priority, and status in both directions', function (string $sort, string $direction, array $expected_names) {
+it('sorts tickets by name in both directions', function (string $sort, string $direction, array $expected_names) {
     $tickets = Ticket::query()->orderBy('position')->get();
-    $tickets[0]->update([
-        'name' => 'Zulu',
-        'priority' => Priority::MEDIUM,
-        'status' => Status::OPEN,
-    ]);
-    $tickets[1]->update([
-        'name' => 'Alpha',
-        'priority' => Priority::HIGH,
-        'status' => Status::DONE,
-    ]);
+    $tickets[0]->update(['name' => 'Zulu']);
+    $tickets[1]->update(['name' => 'Alpha']);
 
     $component = livewire(TicketList::class, ['view' => 'list'])
         ->set('sort', $sort)
@@ -304,10 +296,41 @@ it('sorts tickets by name, priority, and status in both directions', function (s
 })->with([
     'name A-Z' => ['name', 'asc', ['Alpha', 'Zulu']],
     'name Z-A' => ['name', 'desc', ['Zulu', 'Alpha']],
-    'priority A-Z' => ['priority', 'asc', ['Alpha', 'Zulu']],
-    'priority Z-A' => ['priority', 'desc', ['Zulu', 'Alpha']],
-    'status A-Z' => ['status', 'asc', ['Alpha', 'Zulu']],
-    'status Z-A' => ['status', 'desc', ['Zulu', 'Alpha']],
+]);
+
+it('sorts tickets by priority level', function (string $direction, array $expected_priorities, string $summary) {
+    $tickets = Ticket::query()->orderBy('position')->get();
+    $tickets[0]->update(['priority' => Priority::MEDIUM]);
+    $tickets[1]->update(['priority' => Priority::LOW]);
+    $tickets[1]->replicate()->fill(['name' => 'Test ticket 3', 'sequence' => 3, 'priority' => Priority::HIGH])->save();
+
+    $component = livewire(TicketList::class, ['view' => 'list'])
+        ->set('sort', 'priority')
+        ->set('sort_direction', $direction)
+        ->assertSeeText($summary);
+
+    expect($component->instance()->tickets()->pluck('priority')->all())->toBe($expected_priorities);
+})->with([
+    'high to low' => ['asc', [Priority::HIGH, Priority::MEDIUM, Priority::LOW], 'Priority · High–Low'],
+    'low to high' => ['desc', [Priority::LOW, Priority::MEDIUM, Priority::HIGH], 'Priority · Low–High'],
+]);
+
+it('sorts tickets by workflow status', function (string $direction, array $expected_statuses, string $summary) {
+    $tickets = Ticket::query()->orderBy('position')->get();
+    $tickets[0]->update(['status' => Status::DONE]);
+    $tickets[1]->update(['status' => Status::IN_REVIEW]);
+    $tickets[1]->replicate()->fill(['name' => 'Test ticket 3', 'sequence' => 3, 'status' => Status::OPEN])->save();
+    $tickets[1]->replicate()->fill(['name' => 'Test ticket 4', 'sequence' => 4, 'status' => Status::IN_PROGRESS])->save();
+
+    $component = livewire(TicketList::class, ['view' => 'list'])
+        ->set('sort', 'status')
+        ->set('sort_direction', $direction)
+        ->assertSeeText($summary);
+
+    expect($component->instance()->tickets()->pluck('status')->all())->toBe($expected_statuses);
+})->with([
+    'open to done' => ['asc', [Status::OPEN, Status::IN_PROGRESS, Status::IN_REVIEW, Status::DONE], 'Status · Open–Done'],
+    'done to open' => ['desc', [Status::DONE, Status::IN_REVIEW, Status::IN_PROGRESS, Status::OPEN], 'Status · Done–Open'],
 ]);
 
 it('sorts by project and project key', function (string $sort, string $direction, array $expected_names) {

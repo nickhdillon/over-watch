@@ -96,6 +96,21 @@ class Ticket extends Model
     }
 
     #[Scope]
+    protected function orderByStatus(Builder $query, string $direction = 'asc'): Builder
+    {
+        $direction = Str::lower($direction) === 'desc' ? 'DESC' : 'ASC';
+
+        return $query->orderByRaw("
+            CASE status
+                WHEN '".Status::OPEN->value."' THEN 1
+                WHEN '".Status::IN_PROGRESS->value."' THEN 2
+                WHEN '".Status::IN_REVIEW->value."' THEN 3
+                WHEN '".Status::DONE->value."' THEN 4
+            END {$direction}
+        ");
+    }
+
+    #[Scope]
     protected function search(Builder $query, string $search, bool $include_tags = false) : Builder
     {
         $search = trim($search);

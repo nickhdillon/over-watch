@@ -119,15 +119,19 @@ trait HandlesTicketQuery
             ->when($release_ids->isNotEmpty(), fn (Builder $query): Builder => $query->whereIn('release_id', $release_ids));
     }
 
+    /**
+     * @param  Builder<Ticket>|Relation<Ticket, *, *>  $query
+     * @return Builder<Ticket>|Relation<Ticket, *, *>
+     */
     protected function applyTicketSort(Builder|Relation $query): Builder|Relation
     {
         $query = match ($this->sort) {
             'name' => $query->orderBy('name', $this->sort_direction),
             'priority' => $query
-                ->orderBy('priority', $this->sort_direction)
+                ->orderByPriority($this->sort_direction)
                 ->orderBy('position'),
             'status' => $query
-                ->orderBy('status', $this->sort_direction)
+                ->orderByStatus($this->sort_direction)
                 ->orderBy('position'),
             'project' => $query->orderBy(
                 Project::query()->select('name')->whereColumn('projects.id', 'tickets.project_id'),
@@ -179,9 +183,14 @@ trait HandlesTicketQuery
             default => 'Position',
         };
 
-        $direction = in_array($this->sort, ['name', 'priority', 'status', 'project'], true)
-            ? ($this->sort_direction === 'asc' ? 'A–Z' : 'Z–A')
-            : ($this->sort_direction === 'asc' ? 'Asc' : 'Desc');
+        $ascending = $this->sort_direction === 'asc';
+
+        $direction = match ($this->sort) {
+            'priority' => $ascending ? 'High–Low' : 'Low–High',
+            'status' => $ascending ? 'Open–Done' : 'Done–Open',
+            'name', 'project' => $ascending ? 'A–Z' : 'Z–A',
+            default => $ascending ? 'Asc' : 'Desc',
+        };
 
         return "{$field} · {$direction}";
     }
