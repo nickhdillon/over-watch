@@ -93,7 +93,7 @@
                 <flux:field>
                     <flux:label>Due Date</flux:label>
 
-                    <flux:date-picker wire:model='due_date' />
+                    <flux:date-picker wire:model='due_date' clearable />
 
                     <flux:error name="due_date" />
                 </flux:field>

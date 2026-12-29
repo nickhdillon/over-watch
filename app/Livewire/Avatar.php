@@ -75,6 +75,7 @@ class Avatar extends Component
                 $crop_region['x'],
                 $crop_region['y'],
             )
+            ->format($this->avatar->guessExtension())
             ->save();
 
         /** @var TemporaryUploadedFile $avatar */
