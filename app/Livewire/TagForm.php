@@ -36,7 +36,13 @@ class TagForm extends Component
     {
         return [
             'project_id' => ['required', 'int'],
-            'name' => ['string', 'required'],
+            'name' => [
+                'string',
+                'required',
+                Rule::unique('tags', 'name')
+                    ->where('project_id', $this->project_id)
+                    ->ignore($this->tag),
+            ],
             'color' => ['required', Rule::enum(Color::class)],
         ];
     }
@@ -75,11 +81,12 @@ class TagForm extends Component
     public function resetForm(): void
     {
         $this->reset([
-            'project_id',
             'tag',
             'name',
             'color',
         ]);
+
+        $this->project_id = $this->project->id;
     }
 
     public function save(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\ValidatesReleaseName;
 use App\Models\Project;
 use App\Models\Release;
 use Illuminate\Contracts\View\View;
@@ -15,6 +16,7 @@ use Livewire\Component;
 class ReleaseForm extends Component
 {
     use AuthorizesRequests;
+    use ValidatesReleaseName;
 
     public Release $release;
 
@@ -36,7 +38,7 @@ class ReleaseForm extends Component
     {
         return [
             'project_id' => ['required', 'int'],
-            'name' => ['string', 'required'],
+            'name' => $this->releaseNameRules($this->project_id, $this->release),
             'description' => ['string', 'nullable'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date'],

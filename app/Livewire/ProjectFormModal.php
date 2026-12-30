@@ -7,12 +7,14 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\Project;
 use App\Enums\ProjectRole;
+use App\Livewire\Concerns\ValidatesProjectIdentity;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Contracts\View\View;
 
 class ProjectFormModal extends Component
 {
+    use ValidatesProjectIdentity;
+
     public string $name = '';
 
     public string $key = '';
@@ -26,17 +28,7 @@ class ProjectFormModal extends Component
     public function rules(): array
     {
         return [
-            'name' => ['string', 'required'],
-            'key' => [
-                'required',
-                'string',
-                'min:3',
-                'max:4',
-                'alpha_num',
-                'uppercase',
-                Rule::unique('projects', 'key')
-                    ->where('owner_id', auth()->id())
-            ],
+            ...$this->projectIdentityRules(auth()->id()),
             'url' => ['string', 'url', 'nullable'],
             'repository_url' => ['string', 'url', 'nullable'],
             'description' => ['string', 'nullable']

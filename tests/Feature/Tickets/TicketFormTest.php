@@ -14,6 +14,7 @@ use App\Livewire\ProjectView;
 use App\Livewire\ReleaseTicketList;
 use App\Livewire\TicketForm;
 use App\Livewire\TicketList;
+use Livewire\Livewire;
 use function Pest\Livewire\livewire;
 
 beforeEach(function () {
@@ -90,6 +91,17 @@ it('does not carry a release over to the next ticket', function () {
         ->set('release_id', $release->id)
         ->call('resetForm')
         ->assertSet('release_id', null);
+});
+
+it('allows tickets in a project to share a name', function () {
+    $project = Project::first();
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->set('name', 'Test ticket')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($project->tickets()->where('name', 'Test ticket')->count())->toBe(2);
 });
 
 it('can update a ticket', function () {
@@ -230,6 +242,66 @@ it('can delete a ticket', function () {
         ->assertHasNoErrors();
 
     $this->assertDatabaseCount('tickets', 1);
+});
+
+it('puts the ticket in the url while the form is open', function () {
+    $ticket = Ticket::first();
+
+    livewire(TicketForm::class)
+        ->assertSet('ticket_key', '')
+        ->assertDontSee('Copy link')
+        ->call('loadTicket', $ticket->id)
+        ->assertSet('ticket_key', $ticket->issue_key)
+        ->assertSee('Copy link')
+        ->call('resetForm')
+        ->assertSet('ticket_key', '');
+});
+
+it('opens the ticket from the url', function () {
+    $ticket = Ticket::first();
+
+    Livewire::withQueryParams(['ticket' => $ticket->issue_key])
+        ->test(TicketForm::class)
+        ->assertSet('ticket.id', $ticket->id)
+        ->assertSet('name', $ticket->name)
+        ->assertSet('show_ticket_form', true);
+});
+
+it('ignores a ticket in the url that cannot be opened', function (string $ticket_key) {
+    $other_project = Project::factory()->for(User::factory(), 'owner')->create(['key' => 'OTH']);
+    Ticket::factory()->for($other_project)->create(['sequence' => 1]);
+
+    Livewire::withQueryParams(['ticket' => $ticket_key])
+        ->test(TicketForm::class)
+        ->assertOk()
+        ->assertSet('ticket', null)
+        ->assertSet('ticket_key', '')
+        ->assertSet('show_ticket_form', false);
+})->with(['missing' => 'PFI-999', 'malformed' => 'PFI', 'inaccessible' => 'OTH-1']);
+
+it('opens the ticket of the current project when another project uses the same key', function () {
+    $other_project = Project::factory()->for(User::factory(), 'owner')->create(['name' => 'Other project']);
+    $other_project->users()->attach(auth()->id(), ['role' => ProjectRole::MEMBER->value]);
+    $other_ticket = Ticket::factory()->for($other_project)->create(['sequence' => 1]);
+
+    expect($other_ticket->issue_key)->toBe(Ticket::first()->issue_key);
+
+    Livewire::withQueryParams(['ticket' => $other_ticket->issue_key])
+        ->test(TicketForm::class, ['project' => $other_project])
+        ->assertSet('ticket.id', $other_ticket->id);
+});
+
+test('ticket links open the ticket on its project', function () {
+    $ticket = Ticket::first();
+    $url = url("/projects/pure-finance/tickets?ticket={$ticket->issue_key}");
+
+    livewire(TicketForm::class)
+        ->call('loadTicket', $ticket->id)
+        ->assertSeeHtml('data-url="'.$url.'"');
+
+    $this->get($url)->assertOk()->assertSee('Edit Ticket');
+
+    $this->actingAs(User::factory()->create())->get($url)->assertNotFound();
 });
 
 test('component can render', function () {
