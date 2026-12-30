@@ -61,6 +61,24 @@ it('lets a client register itself', function () {
         ->assertJsonPath('token_endpoint_auth_method', 'none');
 });
 
+it('lets cursor register with all of its redirects', function () {
+    $redirect_uris = [
+        'cursor://anysphere.cursor-mcp/oauth/callback',
+        'https://www.cursor.com/agents/mcp/oauth/callback',
+        'http://localhost:8787/callback',
+    ];
+
+    $this->postJson('/oauth/register', ['client_name' => 'Cursor', 'redirect_uris' => $redirect_uris])
+        ->assertCreated()
+        ->assertJsonPath('redirect_uris', $redirect_uris);
+});
+
+it('does not let clients register with an unknown scheme', function () {
+    $this->postJson('/oauth/register', ['client_name' => 'Evil', 'redirect_uris' => ['evil://app/callback']])
+        ->assertBadRequest()
+        ->assertJsonPath('error', 'invalid_redirect_uri');
+});
+
 it('limits how often clients can register from one address', function () {
     $client = ['client_name' => 'Claude Code', 'redirect_uris' => ['http://localhost:1234/callback']];
 
