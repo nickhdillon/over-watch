@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class TicketForm extends Component
@@ -31,6 +32,9 @@ class TicketForm extends Component
     public ?Project $project = null;
 
     public ?Ticket $ticket = null;
+
+    #[Url(as: 'ticket', except: '')]
+    public string $ticket_key = '';
 
     public Collection $releases;
 
@@ -77,6 +81,31 @@ class TicketForm extends Component
         $this->getProjects()
             ->getProjectTags()
             ->getReleases($this->project_id);
+
+        if ($this->ticket_key !== '') {
+            $this->loadTicketFromUrl();
+        }
+    }
+
+    private function loadTicketFromUrl(): void
+    {
+        [$project_key, $sequence] = array_pad(explode('-', $this->ticket_key, 2), 2, null);
+
+        // Project keys are only unique per owner, so only look in the user's own projects.
+        $ticket = Ticket::query()
+            ->where('sequence', $sequence)
+            ->whereIn('project_id', auth()->user()->projects()->where('key', strtoupper($project_key))->select('projects.id'))
+            ->when($this->project, fn (Builder $query): Builder => $query->whereBelongsTo($this->project))
+            ->first();
+
+        // A stale link should not take down the page the form is on.
+        if (! $ticket) {
+            $this->ticket_key = '';
+
+            return;
+        }
+
+        $this->loadTicket($ticket->id);
     }
 
     public function getProjects(): self
@@ -141,6 +170,7 @@ class TicketForm extends Component
     {
         $this->ticket = Ticket::with('tags')->findOrFail($ticket_id);
         $this->authorize('view', $this->ticket);
+        $this->ticket_key = $this->ticket->issue_key;
         $this->project_id = $this->ticket->project_id;
         $this->release_id = $this->ticket->release_id;
         $this->name = $this->ticket->name;
@@ -166,6 +196,7 @@ class TicketForm extends Component
     {
         $this->reset([
             'ticket',
+            'ticket_key',
             'name',
             'description',
             'priority',

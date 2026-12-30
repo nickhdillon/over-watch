@@ -9,6 +9,30 @@
                         <flux:badge :color="$ticket->project?->color?->value" size="sm">
                             {{ $ticket->issue_key }}
                         </flux:badge>
+
+                        <flux:button
+                            wire:key="copy-ticket-link-{{ $ticket->id }}"
+                            x-data="{
+                                copied: false,
+                                async copy() {
+                                    try {
+                                        await navigator.clipboard.writeText($el.dataset.url);
+                                        this.copied = true;
+                                        setTimeout(() => this.copied = false, 1500);
+                                    } catch (e) {
+                                        $flux.toast({ text: 'Could not copy link.', variant: 'danger' });
+                                    }
+                                }
+                            }"
+                            x-on:click="copy()"
+                            data-url="{{ route('project.tickets', ['project' => $ticket->project, 'ticket' => $ticket->issue_key]) }}"
+                            size="xs"
+                            variant="ghost"
+                        >
+                            <flux:icon.link x-show="!copied" variant="micro" />
+                            <flux:icon.check x-show="copied" x-cloak variant="micro" class="text-green-500" />
+                            <span x-text="copied ? 'Copied' : 'Copy link'">Copy link</span>
+                        </flux:button>
                     @endif
                 </flux:heading>
             </div>
