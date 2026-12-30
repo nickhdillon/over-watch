@@ -40,6 +40,15 @@ it('can update a project', function () {
         ->assertRedirectToRoute('project.edit', $project);
 });
 
+it('does not rename a project to a name the owner already uses', function () {
+    Project::factory()->for(auth()->user(), 'owner')->create(['name' => 'Website', 'key' => 'WEB']);
+
+    livewire(ProjectForm::class, ['project' => Project::first()])
+        ->set('name', 'Website')
+        ->call('save')
+        ->assertHasErrors('name');
+});
+
 it('can delete an image', function () {
     $project = Project::first();
 

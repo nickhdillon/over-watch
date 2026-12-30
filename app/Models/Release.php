@@ -38,14 +38,37 @@ class Release extends Model
     public static function booted(): void
     {
         static::creating(function (self $release): void {
-            $release->slug = Str::slug($release->name);
+            $release->slug = $release->uniqueSlug();
         });
 
         static::updating(function (self $release): void {
             if ($release->isDirty('name')) {
-                $release->slug = Str::slug($release->name);
+                $release->slug = $release->uniqueSlug();
             }
         });
+    }
+
+    /**
+     * Dots become hyphens, so v1.10 and v11.0 stay different. Names that still
+     * end up with the same slug in a project get a number.
+     */
+    private function uniqueSlug(): string
+    {
+        $base = Str::slug(str_replace('.', '-', $this->name)) ?: 'release';
+        $slug = $base;
+        $suffix = 2;
+
+        while (self::query()
+            ->where('project_id', $this->project_id)
+            ->where('slug', $slug)
+            ->whereKeyNot($this->getKey())
+            ->exists()
+        ) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     public function user(): BelongsTo

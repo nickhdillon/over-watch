@@ -24,6 +24,26 @@ it('can create a project', function () {
     $this->assertDatabaseCount('project_user', 1);
 });
 
+it('does not reuse a project name of the same owner', function (string $name) {
+    Project::factory()->for(auth()->user(), 'owner')->create(['name' => 'Website']);
+
+    livewire(ProjectFormModal::class)
+        ->set('name', $name)
+        ->set('key', 'NEW')
+        ->call('save')
+        ->assertHasErrors('name');
+})->with(['same name' => 'Website', 'same slug' => 'website!']);
+
+it('lets different owners use the same project name', function () {
+    Project::factory()->for(User::factory(), 'owner')->create(['name' => 'Website', 'key' => 'WEB']);
+
+    livewire(ProjectFormModal::class)
+        ->set('name', 'Website')
+        ->set('key', 'WEB')
+        ->call('save')
+        ->assertHasNoErrors();
+});
+
 it('can reset the form', function () {
     livewire(ProjectFormModal::class)
         ->set('name', 'Pure Finance')

@@ -6,6 +6,7 @@ namespace App\Livewire;
 
 use App\Enums\Color;
 use App\Enums\Priority;
+use App\Livewire\Concerns\ValidatesProjectIdentity;
 use App\Models\Project;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -19,6 +20,7 @@ use Livewire\WithFileUploads;
 class ProjectForm extends Component
 {
     use AuthorizesRequests;
+    use ValidatesProjectIdentity;
     use WithFileUploads;
 
     public Project $project;
@@ -56,18 +58,7 @@ class ProjectForm extends Component
     public function rules(): array
     {
         return [
-            'name' => ['string', 'required'],
-            'key' => [
-                'required',
-                'string',
-                'min:3',
-                'max:4',
-                'alpha_num',
-                'uppercase',
-                Rule::unique('projects', 'key')
-                    ->where('owner_id', auth()->id())
-                    ->ignore($this->project),
-            ],
+            ...$this->projectIdentityRules($this->project->owner_id, $this->project),
             'url' => ['string', 'url', 'nullable'],
             'repository_url' => ['string', 'url', 'nullable'],
             'description' => ['string', 'nullable'],

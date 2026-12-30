@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Enums\Status;
+use App\Livewire\Concerns\ValidatesReleaseName;
 use App\Models\Project;
 use App\Models\Release;
 use Illuminate\Contracts\View\View;
@@ -16,12 +17,13 @@ use Livewire\Component;
 class ReleaseFormModal extends Component
 {
     use AuthorizesRequests;
+    use ValidatesReleaseName;
 
     public Collection $projects;
 
     public ?Project $project = null;
 
-    public int $project_id;
+    public ?int $project_id = null;
 
     public string $name = '';
 
@@ -35,7 +37,7 @@ class ReleaseFormModal extends Component
     {
         return [
             'project_id' => ['int', 'required'],
-            'name' => ['string', 'required'],
+            'name' => $this->releaseNameRules($this->project_id),
             'description' => ['string', 'nullable'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date'],
@@ -44,9 +46,7 @@ class ReleaseFormModal extends Component
 
     public function mount(): void
     {
-        if ($this->project) {
-            $this->project_id = $this->project->id;
-        }
+        $this->project_id = $this->project?->id;
 
         $this->getProjects();
     }
@@ -66,21 +66,24 @@ class ReleaseFormModal extends Component
     public function resetForm(): void
     {
         $this->reset([
-            'project_id',
             'name',
             'description',
             'start_date',
             'due_date',
         ]);
+
+        $this->project_id = $this->project?->id;
     }
 
     public function save(): void
     {
+        $validated = $this->validate();
+
         $project = Project::query()->findOrFail($this->project_id);
         $this->authorize('create', [Release::class, $project]);
 
         $release = Release::create([
-            ...$this->validate(),
+            ...$validated,
             'user_id' => auth()->id(),
             'project_id' => $this->project_id,
             'status' => Status::OPEN,

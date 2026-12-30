@@ -93,6 +93,17 @@ it('does not carry a release over to the next ticket', function () {
         ->assertSet('release_id', null);
 });
 
+it('allows tickets in a project to share a name', function () {
+    $project = Project::first();
+
+    livewire(TicketForm::class, ['project' => $project])
+        ->set('name', 'Test ticket')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($project->tickets()->where('name', 'Test ticket')->count())->toBe(2);
+});
+
 it('can update a ticket', function () {
     $project = Project::first();
 
