@@ -48,6 +48,8 @@ claude mcp add --transport http overwatch https://over-watch.co/mcp
 
 Then approve access in the browser when asked.
 
+Setup steps for other AI apps, and the list of apps you have connected, are in the app under Settings > Integrations.
+
 ## Testing
 
 Run tests with:
