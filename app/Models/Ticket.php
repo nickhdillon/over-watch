@@ -24,6 +24,7 @@ use Illuminate\Support\Str;
  * @property Project $project
  * @property-read string $issue_key
  * @property Carbon|null $due_date
+ * @property Carbon|null $completed_at
  * @property Status|null $status
  * @property Priority|null $priority
  */
@@ -41,6 +42,7 @@ class Ticket extends Model
             'status' => Status::class,
             'priority' => Priority::class,
             'due_date' => 'date',
+            'completed_at' => 'datetime',
         ];
     }
 

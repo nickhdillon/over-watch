@@ -137,9 +137,12 @@ it('filters tickets by status and tag', function () {
 });
 
 it('moves a ticket to done and stamps completed_at', function () {
+    $this->freezeSecond();
+
     OverwatchServer::actingAs($this->user)
         ->tool(UpdateTicket::class, ['ticket' => 'PFI-1', 'status' => 'done'])
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('"completed_at":"'.now()->toIso8601String().'"');
 
     expect($this->ticket->refresh())
         ->status->toBe(Status::DONE)

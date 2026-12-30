@@ -50,7 +50,7 @@ class Presenter
             'status' => $ticket->status?->value,
             'priority' => $ticket->priority?->value,
             'due_date' => $ticket->due_date?->toDateString(),
-            'completed_at' => $ticket->completed_at ? (string) $ticket->completed_at : null,
+            'completed_at' => $ticket->completed_at?->toIso8601String(),
             'project' => ['key' => $ticket->project->key, 'name' => $ticket->project->name],
             'release' => $ticket->release
                 ? ['id' => $ticket->release->id, 'slug' => $ticket->release->slug, 'name' => $ticket->release->name]
@@ -96,7 +96,7 @@ class Presenter
             'status' => $release->status->value,
             'start_date' => $release->start_date?->toDateString(),
             'due_date' => $release->due_date?->toDateString(),
-            'completed_at' => $release->completed_at ? (string) $release->completed_at : null,
+            'completed_at' => $release->completed_at?->toIso8601String(),
             'project' => $release->project->key,
             'tickets_count' => $release->tickets_count ?? null,
             'completed_tickets_count' => $release->completed_tickets_count ?? null,

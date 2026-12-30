@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 /**
  * @property Carbon|null $start_date
  * @property Carbon|null $due_date
+ * @property Carbon|null $completed_at
  * @property Status $status
  */
 class Release extends Model
@@ -32,6 +33,7 @@ class Release extends Model
             'status' => Status::class,
             'start_date' => 'date',
             'due_date' => 'date',
+            'completed_at' => 'datetime',
         ];
     }
 

@@ -110,6 +110,8 @@ it('trims names before checking that they are unique', function () {
 });
 
 it('shows release progress and completes a release', function () {
+    $this->freezeSecond();
+
     $release = Release::factory()->for($this->user)->for($this->project)->create([
         'name' => 'Beta', 'slug' => 'beta', 'status' => Status::OPEN,
     ]);
@@ -125,7 +127,8 @@ it('shows release progress and completes a release', function () {
 
     OverwatchServer::actingAs($this->user)
         ->tool(UpdateRelease::class, ['project' => 'PFI', 'release' => 'beta', 'status' => 'done'])
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('"completed_at":"'.now()->toIso8601String().'"');
 
     expect($release->refresh())
         ->status->toBe(Status::DONE)
