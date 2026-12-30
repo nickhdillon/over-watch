@@ -60,3 +60,21 @@ it('lets a client register itself', function () {
         ->assertCreated()
         ->assertJsonPath('token_endpoint_auth_method', 'none');
 });
+
+it('limits how often clients can register from one address', function () {
+    $client = ['client_name' => 'Claude Code', 'redirect_uris' => ['http://localhost:1234/callback']];
+
+    foreach (range(1, 10) as $attempt) {
+        $this->postJson('/oauth/register', $client)->assertCreated();
+    }
+
+    $this->postJson('/oauth/register', $client)->assertTooManyRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.5'])
+        ->postJson('/oauth/register', $client)
+        ->assertCreated();
+
+    $this->getJson('/.well-known/oauth-authorization-server')
+        ->assertOk()
+        ->assertJsonPath('registration_endpoint', url('/oauth/register'));
+});

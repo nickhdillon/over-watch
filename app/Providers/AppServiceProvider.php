@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * OAuth consent screen and rate limit for the MCP server (routes/ai.php).
+     * OAuth consent screen and rate limits for the MCP server (routes/ai.php).
      */
     protected function configureMcp(): void
     {
@@ -49,6 +49,9 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('mcp', fn (Request $request): Limit => Limit::perMinute(120)
             ->by($request->user()?->id ?: $request->ip()));
+
+        RateLimiter::for('mcp-register', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by($request->ip()));
     }
 
     /**
