@@ -25,6 +25,7 @@ cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate --seed
+php artisan passport:keys
 php artisan flux:activate
 npm install
 npm run dev
@@ -36,6 +37,16 @@ Now, open the project in your browser (Typically http://over-watch.test) and use
 Email: admin@example.com
 Password: password
 ```
+
+## MCP Server
+
+AI clients can manage your projects, tickets, releases and tags through the MCP server at `/mcp`. For example, to connect Claude Code:
+
+```
+claude mcp add --transport http overwatch https://over-watch.co/mcp
+```
+
+Then approve access in the browser when asked.
 
 ## Testing
 
