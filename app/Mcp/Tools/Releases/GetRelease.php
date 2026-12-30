@@ -51,7 +51,7 @@ class GetRelease extends OverwatchTool
     {
         return [
             'project' => $schema->string()->description('Project key (e.g. "OW"), slug, or id.')->required(),
-            'release' => $schema->string()->description('Release slug, name, or id.')->required(),
+            'release' => $schema->string()->description('Release name, slug, or id.')->required(),
         ];
     }
 }

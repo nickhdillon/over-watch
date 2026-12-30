@@ -80,6 +80,49 @@ it('rejects a duplicate project key', function () {
         ->assertHasErrors();
 });
 
+it('rejects a project name the owner already uses, but not one of another owner', function () {
+    mcpProject(User::factory()->create(), ['name' => 'Overwatch', 'key' => 'OWT']);
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(CreateProject::class, ['name' => 'Pure finance!', 'key' => 'PF2'])
+        ->assertHasErrors(['already exists']);
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(CreateProject::class, ['name' => 'Overwatch', 'key' => 'OWT'])
+        ->assertOk();
+});
+
+it('rejects a project name that is not text', function () {
+    OverwatchServer::actingAs($this->user)
+        ->tool(CreateProject::class, ['name' => ['Overwatch'], 'key' => 'OWT'])
+        ->assertHasErrors(['must be a string']);
+});
+
+it('checks a shared project against its owner\'s projects', function () {
+    $owner = User::factory()->create();
+    mcpProject($owner, ['name' => 'Taken', 'key' => 'TKN']);
+    $shared = mcpProject($owner, ['name' => 'Shared App', 'key' => 'SHA']);
+    $shared->users()->attach($this->user->id, ['role' => ProjectRole::MEMBER->value]);
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(UpdateProject::class, ['project' => 'SHA', 'key' => 'TKN'])
+        ->assertHasErrors();
+
+    // The member's own project uses this key, the owner's do not.
+    OverwatchServer::actingAs($this->user)
+        ->tool(UpdateProject::class, ['project' => 'SHA', 'key' => 'PFI'])
+        ->assertOk();
+});
+
+it('prefers a project\'s key over another project\'s id', function () {
+    $numeric = mcpProject($this->user, ['name' => 'Numeric', 'key' => '900']);
+    mcpProject($this->user, ['id' => 900, 'name' => 'Nine hundred', 'key' => 'NIN']);
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(GetProject::class, ['project' => '900'])
+        ->assertSee("\"id\":{$numeric->id},");
+});
+
 it('updates only the fields sent', function () {
     OverwatchServer::actingAs($this->user)
         ->tool(UpdateProject::class, ['project' => 'PFI', 'description' => 'New description'])

@@ -7,13 +7,13 @@ namespace App\Mcp\Tools\Projects;
 use App\Enums\Color;
 use App\Enums\Priority;
 use App\Enums\ProjectRole;
+use App\Livewire\Concerns\ValidatesProjectIdentity;
 use App\Mcp\Support\Presenter;
 use App\Mcp\Tools\OverwatchTool;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -22,6 +22,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Create a new project. You become its owner. The key (3-4 letters/numbers, e.g. "OW") prefixes its ticket keys like OW-1.')]
 class CreateProject extends OverwatchTool
 {
+    use ValidatesProjectIdentity;
+
     protected function run(Request $request, User $user): Response
     {
         $this->authorizeFor($user, 'create', Project::class);
@@ -30,20 +32,11 @@ class CreateProject extends OverwatchTool
             'key' => strtoupper(trim((string) $request->get('key'))),
         ]);
 
+        $identity = $this->projectIdentityRules($user->id);
+
         $validated = $request->validate([
-            'name' => [
-                'required', 'string', 'max:255',
-                Rule::unique('projects', 'name')->where('owner_id', $user->id),
-                function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
-                    if (Project::query()->where('owner_id', $user->id)->where('slug', Str::slug((string) $value))->exists()) {
-                        $fail('You already have a project with a name like that.');
-                    }
-                },
-            ],
-            'key' => [
-                'required', 'string', 'min:3', 'max:4', 'alpha_num', 'uppercase',
-                Rule::unique('projects', 'key')->where('owner_id', $user->id),
-            ],
+            'name' => ['bail', ...$identity['name'], 'max:255'],
+            'key' => $identity['key'],
             'description' => ['nullable', 'string'],
             'url' => ['nullable', 'string', 'url'],
             'repository_url' => ['nullable', 'string', 'url'],

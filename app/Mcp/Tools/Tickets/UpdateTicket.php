@@ -50,10 +50,6 @@ class UpdateTicket extends OverwatchTool
 
         $changes = Arr::only($validated, ['name', 'description', 'priority', 'due_date']);
 
-        if (isset($changes['name'])) {
-            $this->ensureUniqueName($project, $changes['name'], $ticket);
-        }
-
         if (array_key_exists('release', $validated)) {
             $changes['release_id'] = $validated['release'] === null || $validated['release'] === ''
                 ? null
@@ -120,7 +116,7 @@ class UpdateTicket extends OverwatchTool
             'description' => $schema->string()->nullable(),
             'status' => $schema->string()->enum(array_column(Status::cases(), 'value'))->description('Moving to "done" stamps completed_at; moving out clears it.'),
             'priority' => $schema->string()->enum(array_column(Priority::cases(), 'value')),
-            'release' => $schema->string()->nullable()->description('Release slug, name, or id in the same project; null removes it from its release.'),
+            'release' => $schema->string()->nullable()->description('Release name, slug, or id in the same project; null removes it from its release.'),
             'tags' => $schema->array()->items($schema->string())->description('Replace all tags with these existing tag names.'),
             'add_tags' => $schema->array()->items($schema->string())->description('Existing tag names to add.'),
             'remove_tags' => $schema->array()->items($schema->string())->description('Tag names to remove.'),

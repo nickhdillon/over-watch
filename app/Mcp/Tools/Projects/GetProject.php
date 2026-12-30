@@ -46,7 +46,7 @@ class GetProject extends OverwatchTool
                 ->map(fn (Release $release): array => Presenter::release($release))
                 ->all(),
             'tags' => $project->tags()
-                ->orderBy('name')
+                ->alphabetical()
                 ->get()
                 ->map(fn (Tag $tag): array => Presenter::tag($tag))
                 ->all(),

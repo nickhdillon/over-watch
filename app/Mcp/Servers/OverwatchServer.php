@@ -36,7 +36,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 
     - Projects are identified by their short key (e.g. "OW"); slug or id also work.
     - Tickets are identified by their key, the project key plus a number (e.g. "OW-12").
-    - Releases are identified within a project by slug, name, or id.
+    - Releases are identified within a project by name, slug, or id.
     - Ticket and release statuses: open, in_progress, in_review, done.
       Priorities: high, medium, low.
     - Tags must exist in a project before tickets can use them (list-tags, create-tag).
@@ -46,6 +46,11 @@ use Laravel\Mcp\Server\Attributes\Version;
     MARKDOWN)]
 class OverwatchServer extends Server
 {
+    /**
+     * The default of 15 would leave tools on a second page, which not every client asks for.
+     */
+    public int $defaultPaginationLength = 50;
+
     protected array $tools = [
         ListProjects::class,
         GetProject::class,

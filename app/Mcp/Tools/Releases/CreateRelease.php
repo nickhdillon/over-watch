@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Mcp\Tools\Releases;
 
 use App\Enums\Status;
+use App\Livewire\Concerns\ValidatesReleaseName;
 use App\Mcp\Support\Presenter;
 use App\Mcp\Tools\OverwatchTool;
-use App\Mcp\Tools\Releases\Concerns\ValidatesReleaseNames;
 use App\Models\Release;
 use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -18,22 +18,20 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Create a release in a project. Add tickets to it with create-ticket or update-ticket.')]
 class CreateRelease extends OverwatchTool
 {
-    use ValidatesReleaseNames;
+    use ValidatesReleaseName;
 
     protected function run(Request $request, User $user): Response
     {
+        $project = $this->findProject($user, (string) $request->get('project'));
+        $this->authorizeFor($user, 'create', [Release::class, $project]);
+
         $validated = $request->validate([
             'project' => ['required'],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => [...$this->releaseNameRules($project->id), 'max:255'],
             'description' => ['nullable', 'string'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ]);
-
-        $project = $this->findProject($user, $validated['project']);
-        $this->authorizeFor($user, 'create', [Release::class, $project]);
-
-        $this->ensureUniqueReleaseName($project, $validated['name']);
 
         $release = Release::create([
             'project_id' => $project->id,

@@ -66,6 +66,9 @@ class Project extends Model
             || $this->users()->whereKey($user->id)->exists();
     }
 
+    /**
+     * @return HasMany<Ticket, $this>
+     */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
@@ -84,6 +87,9 @@ class Project extends Model
         return $this->morphMany(RecentView::class, 'viewable');
     }
 
+    /**
+     * @return HasMany<Release, $this>
+     */
     public function releases(): HasMany
     {
         return $this->hasMany(Release::class);

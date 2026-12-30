@@ -65,6 +65,9 @@ class Ticket extends Model
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
@@ -83,6 +86,9 @@ class Ticket extends Model
         return $this->morphMany(RecentView::class, 'viewable');
     }
 
+    /**
+     * @return BelongsTo<Release, $this>
+     */
     public function release(): BelongsTo
     {
         return $this->belongsTo(Release::class);

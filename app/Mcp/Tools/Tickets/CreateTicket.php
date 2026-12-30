@@ -41,8 +41,6 @@ class CreateTicket extends OverwatchTool
         $project = $this->findProject($user, $validated['project']);
         $this->authorizeFor($user, 'create', [Ticket::class, $project]);
 
-        $this->ensureUniqueName($project, $validated['name']);
-
         $release = isset($validated['release']) ? $this->findRelease($project, $validated['release']) : null;
         $tag_ids = $this->tagIds($project, $validated['tags'] ?? []);
         $status = Status::from($validated['status'] ?? Status::OPEN->value);
@@ -76,11 +74,11 @@ class CreateTicket extends OverwatchTool
     {
         return [
             'project' => $schema->string()->description('Project key (e.g. "OW"), slug, or id.')->required(),
-            'name' => $schema->string()->description('Ticket title. Must be unique within the project.')->required(),
+            'name' => $schema->string()->description('Ticket title.')->required(),
             'description' => $schema->string()->description('Details, steps to reproduce, acceptance criteria, etc.'),
             'status' => $schema->string()->enum(array_column(Status::cases(), 'value'))->description('Defaults to "open".'),
             'priority' => $schema->string()->enum(array_column(Priority::cases(), 'value'))->description('Defaults to "medium".'),
-            'release' => $schema->string()->description('Release slug, name, or id in the same project.'),
+            'release' => $schema->string()->description('Release name, slug, or id in the same project.'),
             'tags' => $schema->array()->items($schema->string())->description('Names of existing tags in the project.'),
             'due_date' => $schema->string()->format('date')->description('YYYY-MM-DD.'),
         ];

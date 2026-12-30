@@ -84,6 +84,9 @@ class Release extends Model
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return HasMany<Ticket, $this>
+     */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);

@@ -30,7 +30,7 @@ class CreateTag extends OverwatchTool
         ]);
 
         $tag = $project->tags()->create([
-            'name' => trim($validated['name']),
+            'name' => $validated['name'],
             'color' => $validated['color'],
         ]);
 

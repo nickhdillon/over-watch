@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Mcp\Tools\Tickets\Concerns;
 
 use App\Models\Project;
-use App\Models\Ticket;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 trait ResolvesTicketRelations
@@ -29,13 +27,13 @@ trait ResolvesTicketRelations
             return [];
         }
 
-        $tags = $project->tags()->get(['id', 'name'])
+        $tags = $project->tags()->alphabetical()->get(['id', 'name'])
             ->keyBy(fn ($tag): string => mb_strtolower($tag->name));
 
         $missing = $wanted->reject(fn (string $name): bool => $tags->has(mb_strtolower($name)));
 
         if ($missing->isNotEmpty()) {
-            $available = $tags->pluck('name')->sort()->implode(', ') ?: 'none yet';
+            $available = $tags->pluck('name')->implode(', ') ?: 'none yet';
 
             throw ValidationException::withMessages([
                 'tags' => "Unknown tag(s) in {$project->key}: {$missing->implode(', ')}. Available: {$available}. Create new tags with create-tag first.",
@@ -43,22 +41,5 @@ trait ResolvesTicketRelations
         }
 
         return $wanted->map(fn (string $name): int => $tags[mb_strtolower($name)]->id)->values()->all();
-    }
-
-    /**
-     * Ticket slugs are unique per project, so names that slug the same collide.
-     */
-    protected function ensureUniqueName(Project $project, string $name, ?Ticket $ignore = null): void
-    {
-        $taken = $project->tickets()
-            ->where('slug', Str::slug($name))
-            ->when($ignore, fn ($query) => $query->whereKeyNot($ignore->id))
-            ->first();
-
-        if ($taken) {
-            throw ValidationException::withMessages([
-                'name' => "{$project->key}-{$taken->sequence} already has a name like that. Ticket names must be unique within a project.",
-            ]);
-        }
     }
 }

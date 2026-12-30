@@ -55,10 +55,11 @@ class Presenter
             'release' => $ticket->release
                 ? ['id' => $ticket->release->id, 'slug' => $ticket->release->slug, 'name' => $ticket->release->name]
                 : null,
-            'tags' => $ticket->tags->pluck('name')->sort()->values()->all(),
+            'tags' => $ticket->tags->pluck('name')->all(),
             'assignee' => $ticket->assignee?->name,
             'created_at' => $ticket->created_at?->toIso8601String(),
             'updated_at' => $ticket->updated_at?->toIso8601String(),
+            'web_url' => route('project.tickets', ['project' => $ticket->project, 'ticket' => $ticket->issue_key]),
         ];
     }
 
@@ -74,8 +75,8 @@ class Presenter
             'name' => $ticket->name,
             'status' => $ticket->status?->value,
             'priority' => $ticket->priority?->value,
-            'release' => $ticket->release?->slug,
-            'tags' => $ticket->relationLoaded('tags') ? $ticket->tags->pluck('name')->sort()->values()->all() : null,
+            'release' => $ticket->release?->name,
+            'tags' => $ticket->relationLoaded('tags') ? $ticket->tags->pluck('name')->all() : null,
             'due_date' => $ticket->due_date?->toDateString(),
         ], fn (mixed $value): bool => $value !== null && $value !== []);
     }

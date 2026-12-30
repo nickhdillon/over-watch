@@ -23,7 +23,6 @@ beforeEach(function () {
 
     $this->release = Release::factory()->for($this->user)->for($this->project)->create([
         'name' => 'v1.0',
-        'slug' => 'v10',
     ]);
 
     $this->bug = $this->project->tags()->create(['name' => 'Bug', 'color' => Color::RED]);
@@ -70,10 +69,35 @@ it('rejects unknown tags instead of silently dropping them', function () {
     expect(Ticket::query()->count())->toBe(1);
 });
 
-it('rejects a ticket name that collides with another in the project', function () {
+it('allows two tickets with the same name in a project', function () {
     OverwatchServer::actingAs($this->user)
-        ->tool(CreateTicket::class, ['project' => 'PFI', 'name' => 'Fix Login!'])
-        ->assertHasErrors(['PFI-1']);
+        ->tool(CreateTicket::class, ['project' => 'PFI', 'name' => 'Fix login'])
+        ->assertOk()
+        ->assertSee('Created PFI-2');
+
+    expect(Ticket::query()->where('name', 'Fix login')->count())->toBe(2);
+});
+
+it('links to a ticket by its key', function () {
+    OverwatchServer::actingAs($this->user)
+        ->tool(GetTicket::class, ['ticket' => 'PFI-1'])
+        ->assertSee(route('project.tickets', ['project' => $this->project, 'ticket' => 'PFI-1']));
+});
+
+it('lists tickets from open to done', function () {
+    foreach ([2 => Status::DONE, 3 => Status::IN_REVIEW, 4 => Status::IN_PROGRESS] as $sequence => $status) {
+        Ticket::factory()->for($this->project)->for($this->user, 'assignee')->create([
+            'sequence' => $sequence,
+            'status' => $status,
+            'position' => 1,
+        ]);
+    }
+
+    foreach (['PFI-1', 'PFI-4', 'PFI-3', 'PFI-2'] as $offset => $key) {
+        OverwatchServer::actingAs($this->user)
+            ->tool(ListTickets::class, ['project' => 'PFI', 'limit' => 1, 'offset' => $offset])
+            ->assertSee("\"key\":\"{$key}\"");
+    }
 });
 
 it('gets a ticket by key', function () {
@@ -134,7 +158,7 @@ it('changes priority, release and tags, and can clear the release', function () 
         ->tool(UpdateTicket::class, [
             'ticket' => 'PFI-1',
             'priority' => 'low',
-            'release' => 'v10',
+            'release' => 'v1-0',
             'add_tags' => ['Feature'],
             'remove_tags' => ['Bug'],
         ])

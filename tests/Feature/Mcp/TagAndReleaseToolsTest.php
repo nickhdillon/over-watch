@@ -60,9 +60,53 @@ it('creates a release as open', function () {
         ->assertOk();
 
     expect(Release::query()->sole())
-        ->slug->toBe('v20')
+        ->slug->toBe('v2-0')
         ->status->toBe(Status::OPEN)
         ->user_id->toBe($this->user->id);
+});
+
+it('only rejects a release name that is already used in the project', function () {
+    foreach (['v1.10', 'v11.0'] as $name) {
+        OverwatchServer::actingAs($this->user)
+            ->tool(CreateRelease::class, ['project' => 'PFI', 'name' => $name])
+            ->assertOk();
+    }
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(CreateRelease::class, ['project' => 'PFI', 'name' => 'v1.10'])
+        ->assertHasErrors();
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(UpdateRelease::class, ['project' => 'PFI', 'release' => 'v11.0', 'name' => 'v1.10'])
+        ->assertHasErrors();
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(UpdateRelease::class, ['project' => 'PFI', 'release' => 'v1.10', 'name' => 'v1.10', 'description' => 'Same name'])
+        ->assertOk();
+
+    expect(Release::query()->orderBy('id')->pluck('slug')->all())->toBe(['v1-10', 'v11-0']);
+});
+
+it('prefers a release\'s name over another release\'s slug', function () {
+    $lookalike = Release::factory()->for($this->user)->for($this->project)->create(['name' => 'beta!']);
+    $beta = Release::factory()->for($this->user)->for($this->project)->create(['name' => 'beta']);
+
+    expect($lookalike->slug)->toBe('beta')
+        ->and($beta->slug)->toBe('beta-2');
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(DeleteRelease::class, ['project' => 'PFI', 'release' => 'beta'])
+        ->assertOk();
+
+    expect(Release::query()->sole()->id)->toBe($lookalike->id);
+});
+
+it('trims names before checking that they are unique', function () {
+    $this->project->tags()->create(['name' => 'Bug', 'color' => Color::RED]);
+
+    OverwatchServer::actingAs($this->user)
+        ->tool(CreateTag::class, ['project' => 'PFI', 'name' => ' Bug ', 'color' => 'red'])
+        ->assertHasErrors(['already been taken']);
 });
 
 it('shows release progress and completes a release', function () {

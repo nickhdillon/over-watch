@@ -37,6 +37,11 @@ abstract class OverwatchTool extends Tool
             return Response::error('You must be signed in to Overwatch to use this tool.');
         }
 
+        // MCP arguments skip the TrimStrings middleware, so " Bug" would pass as a new name.
+        if (is_string($request->get('name'))) {
+            $request->merge(['name' => trim($request->get('name'))]);
+        }
+
         try {
             return $this->run($request, $user);
         } catch (ModelNotFoundException) {
@@ -85,18 +90,27 @@ abstract class OverwatchTool extends Tool
             throw ValidationException::withMessages(['project' => 'The project field is required.']);
         }
 
+        $key = strtoupper($identifier);
+
+        // One project's key can be another's slug or id, and keys are only unique
+        // per owner, so prefer the key, then the slug, then the user's own project.
         return $this->accessibleProjects($user)
-            ->where(function (Builder $query) use ($identifier): void {
-                $query->where('key', strtoupper($identifier))
+            ->where(function (Builder $query) use ($identifier, $key): void {
+                $query->where('key', $key)
                     ->orWhere('slug', $identifier);
 
                 if (ctype_digit($identifier)) {
                     $query->orWhere('id', (int) $identifier);
                 }
             })
-            // Keys are only unique per owner, so prefer the user's own project.
-            ->orderByRaw('owner_id = ? desc', [$user->id])
-            ->firstOrFail();
+            ->orderBy('id')
+            ->get()
+            ->sortBy(fn (Project $project): array => [
+                $project->key !== $key,
+                $project->slug !== $identifier,
+                $project->owner_id !== $user->id,
+            ])
+            ->first() ?? throw new ModelNotFoundException;
     }
 
     /**
@@ -126,7 +140,8 @@ abstract class OverwatchTool extends Tool
     }
 
     /**
-     * Find a release in a project by its slug, name, or numeric id.
+     * Find a release in a project by its name, slug, or numeric id, in that order,
+     * since one release's name can be another's slug.
      */
     protected function findRelease(Project $project, string|int $identifier): Release
     {
@@ -134,13 +149,18 @@ abstract class OverwatchTool extends Tool
 
         return $project->releases()
             ->where(function (Builder $query) use ($identifier): void {
-                $query->where('slug', $identifier)->orWhere('name', $identifier);
+                $query->where('name', $identifier)->orWhere('slug', $identifier);
 
                 if (ctype_digit($identifier)) {
                     $query->orWhere('id', (int) $identifier);
                 }
             })
-            ->firstOrFail();
+            ->get()
+            ->sortBy(fn (Release $release): array => [
+                $release->name !== $identifier,
+                $release->slug !== $identifier,
+            ])
+            ->first() ?? throw new ModelNotFoundException;
     }
 
     /**
@@ -158,6 +178,11 @@ abstract class OverwatchTool extends Tool
                     $query->orWhere('id', (int) $identifier);
                 }
             })
-            ->firstOrFail();
+            ->get()
+            ->sortBy(fn (Tag $tag): array => [
+                $tag->name !== $identifier,
+                mb_strtolower($tag->name) !== mb_strtolower($identifier),
+            ])
+            ->first() ?? throw new ModelNotFoundException;
     }
 }

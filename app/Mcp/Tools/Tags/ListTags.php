@@ -31,7 +31,7 @@ class ListTags extends OverwatchTool
             'project' => $project->key,
             'tags' => $project->tags()
                 ->withCount('tickets')
-                ->orderBy('name')
+                ->alphabetical()
                 ->get()
                 ->map(fn (Tag $tag): array => Presenter::tag($tag))
                 ->all(),

@@ -67,11 +67,9 @@ class ListTickets extends OverwatchTool
 
         $tickets = $query
             ->orderBy('project_id')
-            ->orderByRaw(
-                'CASE status WHEN ? THEN 1 WHEN ? THEN 2 WHEN ? THEN 3 WHEN ? THEN 4 ELSE 5 END',
-                array_map(fn (Status $status): string => $status->value, [Status::IN_PROGRESS, Status::IN_REVIEW, Status::OPEN, Status::DONE]),
-            )
+            ->orderByStatus()
             ->orderBy('position')
+            ->orderBy('id')
             ->skip($offset)
             ->take($limit)
             ->get();
@@ -92,7 +90,7 @@ class ListTickets extends OverwatchTool
             'search' => $schema->string()->description('Matches ticket name, assignee name, tag name, project key, or a ticket key like "OW-12".'),
             'status' => $schema->array()->items($schema->string()->enum(array_column(Status::cases(), 'value')))->description('Only these statuses.'),
             'priority' => $schema->array()->items($schema->string()->enum(array_column(Priority::cases(), 'value')))->description('Only these priorities.'),
-            'release' => $schema->string()->description('Release slug, name, or id (requires project).'),
+            'release' => $schema->string()->description('Release name, slug, or id (requires project).'),
             'tag' => $schema->string()->description('Tag name (requires project).'),
             'assigned_to_me' => $schema->boolean()->description('Only tickets assigned to you.'),
             'limit' => $schema->integer()->min(1)->max(200)->description('Defaults to 50.'),
