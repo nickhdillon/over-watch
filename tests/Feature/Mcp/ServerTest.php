@@ -78,3 +78,38 @@ it('limits how often clients can register from one address', function () {
         ->assertOk()
         ->assertJsonPath('registration_endpoint', url('/oauth/register'));
 });
+
+it('asks the user to approve a client', function () {
+    $key = openssl_pkey_new(['private_key_bits' => 2048]);
+    openssl_pkey_export($key, $private_key);
+
+    config([
+        'passport.private_key' => $private_key,
+        'passport.public_key' => openssl_pkey_get_details($key)['key'],
+    ]);
+
+    $redirect_uri = 'http://localhost:1234/callback';
+
+    $client_id = $this->postJson('/oauth/register', [
+        'client_name' => 'Claude Code',
+        'redirect_uris' => [$redirect_uri],
+    ])->json('client_id');
+
+    $url = route('passport.authorizations.authorize', [
+        'response_type' => 'code',
+        'client_id' => $client_id,
+        'redirect_uri' => $redirect_uri,
+        'scope' => 'mcp:use',
+        'code_challenge' => str_repeat('a', 43),
+        'code_challenge_method' => 'S256',
+    ]);
+
+    $this->get($url)->assertRedirect(route('login'));
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get($url)
+        ->assertOk()
+        ->assertSee(['Connect Claude Code to Overwatch', $user->email, $redirect_uri]);
+});
