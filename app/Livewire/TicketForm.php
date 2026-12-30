@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -94,7 +95,7 @@ class TicketForm extends Component
         // Project keys are only unique per owner, so only look in the user's own projects.
         $ticket = Ticket::query()
             ->where('sequence', $sequence)
-            ->whereIn('project_id', auth()->user()->projects()->where('key', strtoupper($project_key))->select('projects.id'))
+            ->whereIn('project_id', auth()->user()->projects()->where('key', Str::upper($project_key))->select('projects.id'))
             ->when($this->project, fn (Builder $query): Builder => $query->whereBelongsTo($this->project))
             ->first();
 
