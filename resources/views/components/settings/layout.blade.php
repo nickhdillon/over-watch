@@ -24,6 +24,14 @@
             >
                 {{ __('Appearance') }}
             </flux:navlist.item>
+
+            <flux:navlist.item
+                :href="route('integrations.edit')"
+                wire:navigate
+                class="data-current:bg-violet-50! data-current:text-violet-700! dark:data-current:bg-violet-500/10! dark:data-current:text-violet-300!"
+            >
+                {{ __('Integrations') }}
+            </flux:navlist.item>
         </flux:navlist>
     </div>
 
