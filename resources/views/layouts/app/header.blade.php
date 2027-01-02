@@ -20,6 +20,18 @@
 
                         <flux:spacer />
 
+                        <flux:button
+                            variant="subtle"
+                            size="sm"
+                            icon="magnifying-glass"
+                            kbd="⌘K"
+                            x-on:click="$dispatch('open-command-palette')"
+                            aria-label="Search or run a command"
+                            class="mr-2"
+                        >
+                            <span class="hidden sm:inline">Search</span>
+                        </flux:button>
+
                         <x-desktop-user-menu />
                     </flux:header>
 
@@ -74,6 +86,8 @@
                 </div>
             </footer>
         </div>
+
+        <livewire:command-palette />
 
         @persist('toast')
             <flux:toast.group>

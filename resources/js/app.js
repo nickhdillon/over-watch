@@ -4,6 +4,7 @@ import 'cropperjs/src/css/cropper.css';
 import anchor from '@alpinejs/anchor';
 import '@wotz/livewire-sortablejs';
 import selectableList from './selectable-list.js';
+import commandPalette from './command-palette.js';
 
 Alpine.plugin(anchor);
 
@@ -31,6 +32,7 @@ Alpine.directive('responsive-sortable-handle', (el, {}, { cleanup }) => {
 });
  
 Alpine.data('selectableList', selectableList);
+Alpine.data('commandPalette', commandPalette);
 
 window.Cropper = Cropper;
 

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\CommandPalette\CommandRegistry;
+use App\CommandPalette\DefaultCommands;
 use App\Models\Project;
 use App\Models\Release;
 use App\Models\Ticket;
@@ -22,7 +24,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(CommandRegistry::class, function (): CommandRegistry {
+            $registry = new CommandRegistry;
+
+            DefaultCommands::register($registry);
+
+            return $registry;
+        });
     }
 
     /**
